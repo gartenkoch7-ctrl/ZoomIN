@@ -49,6 +49,7 @@ internal static class SetupTextsGerman
         ["Filter.WhiteOnBlue"] = "Weiß auf Blau",
 
         ["Step3.Title"] = "Installation",
+        ["Step3.Text"] = "ZoomIN wird jetzt installiert. Das dauert meist weniger als eine Minute, auf langsamen PCs etwas länger.",
         ["InstallSteps"] = "Installationsschritte",
         ["InstallStep.RemoveOld"] = "Alte ZoomIN-Installation entfernen",
         ["InstallStep.Download"] = "ZoomIN {0} herunterladen und prüfen",

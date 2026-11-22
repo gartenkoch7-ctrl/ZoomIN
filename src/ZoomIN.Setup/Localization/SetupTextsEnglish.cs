@@ -49,6 +49,7 @@ internal static class SetupTextsEnglish
         ["Filter.WhiteOnBlue"] = "White on blue",
 
         ["Step3.Title"] = "Installation",
+        ["Step3.Text"] = "ZoomIN is being installed now. This usually takes less than a minute, a little longer on slow PCs.",
         ["InstallSteps"] = "Installation steps",
         ["InstallStep.RemoveOld"] = "Remove an old ZoomIN installation",
         ["InstallStep.Download"] = "Download and check ZoomIN {0}",

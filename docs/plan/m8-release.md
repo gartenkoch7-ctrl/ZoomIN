@@ -42,6 +42,7 @@ funktioniert.
 - [x] ~~SignPath-Zertifikatsname~~ – entfällt (ADR-0031). Früher: SignPath-Zertifikatsname in `TrustedPublishers`, Sperrlisten-Prüfung (`WTD_REVOKE_WHOLECHAIN`) an (aus M9)
 - [ ] `ZoomIN-Setup.exe` aus CI auf frischem Windows 11 und Windows 10: Setup → UIAccess aktiv
       (Overlay über Ton-/Netzwerk-Menü), Deinstallation entfernt alles außer (auf Wunsch) Einstellungen (aus M9)
+      – **Windows 11 ✅ (2026-11-22, v0.9.2, frische VM, siehe unten)**, Windows 10 offen
 - [ ] Update Ende-zu-Ende mit signiertem Release: Klick in der App, Downgrade, Kanalwechsel,
       Einstellungen bleiben; Setup-Knopf der ZIP-Fassung startet das Setup (aus M9)
 - [ ] Setup-Assistent per Tastatur und mit NVDA/Sprachausgabe, Kontrastdesign, 200 % Textgröße (aus M9)
@@ -92,6 +93,30 @@ git push origin main v0.9.0                                 # startet release.ym
   (Logs nur angemeldet lesbar) – wahrscheinlich ein zeitabhängiger Test auf dem Runner.
 - Notes: `docs/release-notes/v0.9.1.md`. Veröffentlichen wie oben mit Tag `v0.9.1`; `VERSION`
   bleibt `1.0.0`.
+
+## Test auf frischem Windows 11 (2026-11-22, v0.9.2)
+Umgebung: Windows 11 Pro 25H2 (Build 26200) DE, frisch installiert in einer VM (`dockurr/windows` in
+Rancher Desktop, QEMU/KVM, keine GPU), Details in [testumgebung.md](../kb/testumgebung.md).
+- ✅ Download über Edge: Warnung „wird häufig nicht heruntergeladen“ → „Trotzdem beibehalten“ (wie
+  erwartet, unsigniert). Der SmartScreen-Dialog von Windows kam danach nicht.
+- ✅ Kanal „Stabil“ zeigt 0.9.2 und 0.9.1 (0.9.0 fehlt, der Release-Lauf war gescheitert).
+- ✅ UAC des Setups: „Herausgeber: Unbekannt“. Installation inkl. lokalem Signieren < 15 s.
+- ✅ `app-0.9.2\ZoomIN.exe` gültig signiert („CN=ZoomIN Local Signing“), Zertifikat in
+  `LocalMachine\Root` und `TrustedPublisher` ohne privaten Schlüssel, keine CNG-Schlüsseldatei übrig.
+- ✅ Apps-Eintrag, Startmenü + Desktop-Verknüpfung, Autostart-Aufgabe, `ATs\ZoomIN`, `HKLM\SOFTWARE\ZoomIN`.
+- ✅ **UIAccess=1** (Token beider Prozesse). Zoom per Strg+Alt+Z; Startmenü, Schnelleinstellungen und
+  UAC-Abfrage (sicherer Desktop) werden mitvergrößert.
+- ✅ Deinstallation: UAC zeigt „ZoomIN Local Signing“. „Nein“ entfernt alles, „Ja“ behält nur
+  `settings.json` + Profil. Zertifikate, Registry, Aufgabe, Verknüpfungen, Programmordner weg.
+- ❌ → behoben (`fix/setup-step3-text`): Schritt 4 des Setups zeigte den rohen Schlüssel `Step3.Text`.
+- ⚠️ Offen: Nach „alles löschen“ bleibt `%LocalAppData%\ZoomIN\logs\zoomin-*.trace.jsonl` (≈ 200 B):
+  Die Telemetrie des Deinstallationsprozesses schreibt nach dem Löschen des Ordners weiter.
+- ⚠️ Bekannt (ADR-0031): Entpackordner `%TEMP%\.net\ZoomIN-Setup` bleibt liegen.
+- ℹ️ Bei abgeschaltetem UAC (`EnableLUA=0`, Standard der VM-Vorlage) gibt Windows kein UIAccess;
+  ZoomIN meldet dann „Zoom liegt nicht über allen Menüs … mit dem Setup installieren“, obwohl es mit dem
+  Setup installiert ist. Der Hinweis passt in diesem Fall nicht.
+- ℹ️ Der Filter pro Fenster ist ab Werk an (`WindowFilterOptions.Enabled`): Helle Fenster werden direkt
+  nach der Installation invertiert, auch wenn im Setup „Farbfilter: Aus“ gewählt wurde.
 
 ## Offene Fragen / Risiken
 - **2026-11-02:** Inno Setup wird durch das eigene Setup aus M9 ersetzt (ADR-0014); der erste
