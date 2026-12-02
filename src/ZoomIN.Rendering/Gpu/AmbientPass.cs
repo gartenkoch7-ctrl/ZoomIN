@@ -79,10 +79,10 @@ internal sealed class AmbientPass : IDisposable
     /// Decides the weights from <paramref name="desktop"/> and blends them into the previous ones.
     /// </summary>
     /// <param name="alpha">Share of the new weights; 1 after a pause, so nothing old shows through.</param>
-    public void Update(ID3D11DeviceContext context, ID3D11ShaderResourceView desktop, float alpha, bool protectPhotos)
+    public void Update(ID3D11DeviceContext context, ID3D11ShaderResourceView desktop, float alpha, bool protectPhotos, bool iconIslands = true)
     {
         var next = 1 - _latest;
-        var constants = new AmbientConstants(_desktopWidth, _desktopHeight, alpha, protectPhotos, Block);
+        var constants = new AmbientConstants(_desktopWidth, _desktopHeight, alpha, protectPhotos, Block, iconIslands);
         context.UpdateSubresource(constants, _constants);
 
         // Step 1: decide each texel. The textures written here were read by the last frame; unbind first.

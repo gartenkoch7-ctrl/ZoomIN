@@ -101,6 +101,9 @@ public sealed class EffectsModel
     /// <summary>Smart inversion: photos and videos stay original (ADR-0024).</summary>
     public void SetProtectPhotos(bool protect) => Update(e => e with { ProtectPhotos = protect });
 
+    /// <summary>Smart inversion: light buttons and icons on dark areas stay original (ADR-0024 addendum).</summary>
+    public void SetPreciseIcons(bool precise) => Update(e => e with { PreciseIcons = precise });
+
     /// <summary>Shared filter, contrast and brightness.</summary>
     public void SetFilter(FilterSettings filter) => Update(e => e with { Filter = filter.Normalized() });
 

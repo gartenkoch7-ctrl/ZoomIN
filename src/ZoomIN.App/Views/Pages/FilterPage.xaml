@@ -44,6 +44,9 @@
             <c:SettingCard Description="{x:Bind loc:Text.Get('FilterProtectPhotos.Desc')}" Glyph="&#xEB9F;" Header="{x:Bind loc:Text.Get('FilterProtectPhotos')}">
                 <ToggleSwitch IsOn="{x:Bind Vm.ProtectPhotos, Mode=TwoWay}" />
             </c:SettingCard>
+            <c:SettingCard Description="{x:Bind loc:Text.Get('FilterPreciseIcons.Desc')}" Glyph="&#xE790;" Header="{x:Bind loc:Text.Get('FilterPreciseIcons')}">
+                <ToggleSwitch IsOn="{x:Bind Vm.PreciseIcons, Mode=TwoWay}" />
+            </c:SettingCard>
             <c:SettingCard Glyph="&#xE777;" Header="{x:Bind loc:Text.Get('FilterReset')}">
                 <Button Click="OnReset" Content="{x:Bind loc:Text.Get('Reset')}" />
             </c:SettingCard>

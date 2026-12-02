@@ -29,7 +29,7 @@ internal static class SmartInvertRender
         using var ambient = new AmbientPass(gpu.Device, Size, Size);
         Upload(gpu, pass, effects, windows ?? WindowRegions.Empty);
 
-        ambient.Update(gpu.Context, texture.View, 1, effects.ProtectPhotos);
+        ambient.Update(gpu.Context, texture.View, 1, effects.ProtectPhotos, effects.PreciseIcons);
         pass.Draw(gpu.Context, texture.View, target.View, Size, Size,
             MagnifyConstants.Fullscreen(Screen, Screen, effects.Matrix, Smoothing.Pixel, effects.IsSmart), ambient.Weights);
         return target.ReadBack(gpu.Device, gpu.Context);

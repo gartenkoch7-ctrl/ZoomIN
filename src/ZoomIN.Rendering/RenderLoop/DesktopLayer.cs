@@ -58,7 +58,8 @@ internal sealed class DesktopLayer(
         var matrix = effects.Matrix;
         // The weights depend only on the desktop image and the photo protection (part of effects).
         var weights = smart.Prepare(
-            context, desktop, effects.IsSmart || windows.UsesSmart(monitor), effects.ProtectPhotos, newImage || effectsChanged);
+            context, desktop, effects.IsSmart || windows.UsesSmart(monitor), effects.ProtectPhotos, newImage || effectsChanged,
+            effects.PreciseIcons);
         var monitorSmart = effects.IsSmart && weights is not null;
         if (weights is not null)
         {

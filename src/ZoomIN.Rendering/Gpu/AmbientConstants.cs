@@ -4,7 +4,7 @@ namespace ZoomIN.Rendering.Gpu;
 
 /// <summary>Constant buffer of Ambient.hlsl. 32 bytes, matching the HLSL cbuffer layout.</summary>
 [StructLayout(LayoutKind.Sequential)]
-internal readonly struct AmbientConstants(float textureWidth, float textureHeight, float alpha, bool protectPhotos, float block)
+internal readonly struct AmbientConstants(float textureWidth, float textureHeight, float alpha, bool protectPhotos, float block, bool iconIslands = true)
 {
     public const int SizeInBytes = 32;
 
@@ -13,7 +13,7 @@ internal readonly struct AmbientConstants(float textureWidth, float textureHeigh
     public readonly float Alpha = alpha;
     public readonly uint ProtectPhotos = protectPhotos ? 1u : 0u;
     public readonly float Block = block;
-    public readonly float Padding0;
+    public readonly uint IconIslands = iconIslands ? 1u : 0u;
     public readonly float Padding1;
     public readonly float Padding2;
 }

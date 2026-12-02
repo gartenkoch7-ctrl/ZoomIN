@@ -30,6 +30,7 @@ public sealed partial class FilterViewModel : ObservableObject
         Contrast = Math.Round(current.Filter.Contrast * 100);
         Brightness = Math.Round(current.Filter.Brightness * 100);
         ProtectPhotos = current.ProtectPhotos;
+        PreciseIcons = current.PreciseIcons;
 
         // Starts on the monitor the user is working on: that is the one they most likely want to change.
         var underMouse = _monitorIds.IndexOf(zoom.MonitorUnderMouse());
@@ -64,6 +65,10 @@ public sealed partial class FilterViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ProtectPhotos { get; set; }
 
+    /// <summary>Smart inversion keeps light buttons and icons on dark areas original (ADR-0024 addendum).</summary>
+    [ObservableProperty]
+    public partial bool PreciseIcons { get; set; }
+
     private string? SelectedMonitor => PerMonitor && MonitorIndex > 0 ? _monitorIds[MonitorIndex - 1] : null;
 
     public void Reset()
@@ -90,6 +95,14 @@ public sealed partial class FilterViewModel : ObservableObject
     partial void OnContrastChanged(double value) => ApplyAdjustment();
 
     partial void OnBrightnessChanged(double value) => ApplyAdjustment();
+
+    partial void OnPreciseIconsChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _effects.SetPreciseIcons(value);
+        }
+    }
 
     partial void OnProtectPhotosChanged(bool value)
     {

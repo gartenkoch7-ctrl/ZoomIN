@@ -17,7 +17,8 @@ cbuffer AmbientConstants : register(b0)
     float Alpha;          // share of the new weights this frame (1 = no memory)
     uint ProtectPhotos;
     float Block;
-    float3 Padding;
+    uint IconIslands;     // 1 = a small light area enclosed by dark/photo stays original (buttons, icons)
+    float2 Padding;
 };
 
 Texture2D Raw : register(t0);       // Ambient.hlsl: x = paper share (> 0: light), y = paper tone/dark luma, z = photo, w = content luma
@@ -32,6 +33,12 @@ Texture2D Previous : register(t1);  // last output of this pass
 // photos (the size of the photo test itself).
 #define PAPER_REACH 2
 #define PHOTO_REACH 4
+
+// Texels searched for the dark edge of a light island, horizontally and vertically (+1 while the island
+// was kept original, as hysteresis against flicker): 4 × 16 px wide, 3 × 16 px high – a button or a
+// pill of a toolbar, not a text field, a page or a strip.
+#define ISLAND_REACH_X 4
+#define ISLAND_REACH_Y 3
 
 // Change of background luma from which a texel shows other content (no smoothing), and up to
 // which an original texel still shows the same content (for the hysteresis).
@@ -90,6 +97,40 @@ bool InPhoto(int2 at, int2 size)
 {
     bool opposite;
     return ProtectPhotos != 0 && PhotoSides(at, size, opposite) >= 3;
+}
+
+// Something that is not light page: dark, or photo (which stays original too).
+bool IsBoundary(float4 texel) { return !IsLight(texel) || IsPhoto(texel); }
+
+bool BoundaryTowards(int2 at, int2 direction, int2 size, int reach)
+{
+    for (int step = 1; step <= reach; step++)
+    {
+        int2 p = at + direction * step;
+        if (any(p < 0) || any(p >= size))
+        {
+            return false;
+        }
+
+        if (IsBoundary(Raw.Load(int3(p, 0))))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// A light area enclosed on all four sides by dark or photo texels within a button's reach: a white
+// button or icon on a dark toolbar (Teams meeting bar). Inverted it became a black, blotchy patch:
+// the edge texels follow the dark side, the middle the light side. A page, a text field or a strip
+// leaves at least one direction open.
+bool IsIsland(int2 at, int2 size, bool kept)
+{
+    int rx = ISLAND_REACH_X + (kept ? 1 : 0);
+    int ry = ISLAND_REACH_Y + (kept ? 1 : 0);
+    return BoundaryTowards(at, int2(-1, 0), size, rx) && BoundaryTowards(at, int2(1, 0), size, rx)
+        && BoundaryTowards(at, int2(0, -1), size, ry) && BoundaryTowards(at, int2(0, 1), size, ry);
 }
 
 // Direct neighbours that are light and not photo (page paper is connected, snow islands are not).
@@ -185,6 +226,10 @@ float2 PSMain(VertexOutput input) : SV_Target
     float luma;
     bool opposite;
     if (IsPhoto(raw))
+    {
+        now = float2(0, raw.w);
+    }
+    else if (IconIslands != 0 && IsLight(raw) && IsIsland(at, size, wasOriginal))
     {
         now = float2(0, raw.w);
     }

@@ -83,7 +83,7 @@ public sealed class SettingsMappingRoundTripTests
         var back = EffectsMapping.Apply(new AppSettings(), EffectsMapping.Create(s_settings));
 
         AssertSame(s_settings, back, "FilterEnabled", "ColorFilter", "PerMonitorFilter", "MonitorFilters", "Contrast", "Brightness",
-            "Smoothing", "ProtectPhotos", "TextSharpness", "TextBold", "CursorMaxScale", "CursorUnzoomedScale", "CursorOverrideWindows", "CursorGrowWithZoom",
+            "Smoothing", "ProtectPhotos", "PreciseIcons", "TextSharpness", "TextBold", "CursorMaxScale", "CursorUnzoomedScale", "CursorOverrideWindows", "CursorGrowWithZoom",
             "CursorColorMode", "CursorColor", "CursorRim", "CursorRimColor", "CursorRimWidth", "LocatorColor", "LocatorSize",
             "LocatorSeconds", "LocatorTriggers", "CrosshairEnabled", "CrosshairAlways", "CrosshairColor", "CrosshairWidth",
             "CrosshairOpacity", "CrosshairShow", "HideCursorWhileTyping");

@@ -80,3 +80,22 @@ nachgetragen und sind keine Einstellungen.
 - Das Ziel „≤ 1 ms bei 1440p auf Onboard-Grafik“ bleibt die Auslegungsgrenze für den Shader; belegt
   ist es durch die Hochrechnung (≈ 0,8–0,9 ms). Die echte Onboard-Messung geht als offener Punkt in
   die Release-Tests (M8).
+
+## Nachtrag 2026-12-02: helle Inseln auf dunklen Leisten (Teams-Besprechungsleiste)
+- Befund: Ein weißer oder hellgrauer Button (ab ca. 28 px, abgerundet, antialiased) auf einer dunklen
+  Leiste galt als Seite (Papier) und wurde invertiert: Fläche schwarz, Rand fleckig, weil die
+  Randtexel der dunklen Seite folgen, die Mitte der hellen.
+- Entscheidung (Grilling 2026-12-02): `PhotoFill.hlsl` erkennt **Inseln**. Eine helle Texel ist eine
+  Insel, wenn in allen vier Richtungen innerhalb von 4 Texeln (waagerecht) bzw. 3 Texeln (senkrecht)
+  eine Grenze liegt – dunkel oder Foto. Inseln bleiben original (Gewicht 0). Seiten, Textfelder und
+  Streifen lassen mindestens eine Richtung offen und werden weiter invertiert.
+- Ruhe: War die Texel zuvor original, wird die Reichweite um 1 Texel größer (Hysterese); zusammen mit
+  der bestehenden Glättung bleibt die Entscheidung in bewegtem Inhalt stabil. Harte Sprünge gelten wie
+  bisher sofort.
+- Schalter „Genaue Symbolerkennung“ (Filter-Seite, `AppSettings.PreciseIcons`, ab Werk an). Aus =
+  bisheriger Algorithmus. Reine Pixel-Heuristik, keine UI Automation.
+- Kosten: höchstens 18 zusätzliche Texel-Ladevorgänge je heller Texel (14 ohne Hysterese) auf dem 160 × 90-Raster, nur im
+  Durchgang `PhotoFill`; Konstantenpuffer unverändert 32 B (`IconIslands` ersetzt ein Füllfeld).
+- Grenzen: Der Bildschirmrand gilt nicht als Grenze (Buttons näher als 64/48 px am Rand werden wie bisher invertiert). Die Hysterese hebt die Breite von 8 auf 10 Texel, wenn die Texel vorher original war. Gitterlinien in Tabellen sind meist hell und zählen nicht als dunkle Grenze. Ein weißes Textfeld in einer dunklen Leiste, das breiter als 8 Texel ist, wird weiter
+  invertiert; sehr kleine helle Fenster (Dialog unter ca. 64 × 48 px) bleiben original.
+- Tests: `SmartInvertPillTests`, `SmartInvertIconTests`. Sichtprüfung in einem Teams-Testmeeting offen.

@@ -477,3 +477,8 @@ Plan: [d1-schaerfen-fetter.md](../plan/features/d1-schaerfen-fetter.md). Code: `
     Veröffentlichung der App.
 - Shader werden auf WARP getestet (`tests/ZoomIN.Rendering.Tests`).
 - Max. 300 Zeilen pro Shader-Datei; Gemeinsames in `*.hlsli`.
+
+### Helle Inseln (ADR-0024, Nachtrag 2026-12-02)
+`PhotoFill.hlsl`: Eine helle Texel mit dunkler/Foto-Grenze in allen vier Richtungen (Reichweite 4 × 3
+Texel, +1 mit Hysterese) bleibt original – Buttons und Symbole auf Leisten (Teams). Schalter
+`PreciseIcons` (`AmbientConstants.IconIslands`), Snapshot-Info zeigt „precise icons“.

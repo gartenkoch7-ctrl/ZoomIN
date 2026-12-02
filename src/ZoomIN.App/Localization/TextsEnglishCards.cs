@@ -46,6 +46,8 @@ internal static class TextsEnglishCards
         ["FilterReset"] = "Reset contrast and brightness",
         ["FilterProtectPhotos"] = "Do not invert photos and videos",
         ["FilterProtectPhotos.Desc"] = "Applies to \"Inverted (smart)\": colourful, detailed areas keep their original colours.",
+        ["FilterPreciseIcons"] = "Precise icon detection",
+        ["FilterPreciseIcons.Desc"] = "Applies to \"Inverted (smart)\": light buttons and icons on dark bars (e.g. in Teams) stay white.",
 
         ["PointerPreview.Desc"] = "Preview: left without zoom, right at 3× zoom.",
         ["PointerTestLocator"] = "Test locator",

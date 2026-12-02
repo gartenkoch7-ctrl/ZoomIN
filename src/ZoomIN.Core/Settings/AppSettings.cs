@@ -91,6 +91,9 @@ public sealed record AppSettings : SharedSettings
     /// <summary>Smart inversion leaves photos and videos original (ADR-0024); on from the start.</summary>
     public bool ProtectPhotos { get; set; } = true;
 
+    /// <summary>Smart inversion keeps light buttons and icons enclosed by dark areas original (ADR-0024 addendum); on from the start.</summary>
+    public bool PreciseIcons { get; set; } = true;
+
     /// <summary>"Schärfe" 0–1 and "Fett" 0–3 px (M18, D1, see TextEnhancement); off from the factory.</summary>
     public double TextSharpness { get; set; }
 

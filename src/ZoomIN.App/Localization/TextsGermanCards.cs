@@ -46,6 +46,8 @@ internal static class TextsGermanCards
         ["FilterReset"] = "Kontrast und Helligkeit zurücksetzen",
         ["FilterProtectPhotos"] = "Fotos und Videos nicht invertieren",
         ["FilterProtectPhotos.Desc"] = "Gilt für „Invertiert (intelligent)“: Bunte, detailreiche Flächen bleiben in ihren Originalfarben.",
+        ["FilterPreciseIcons"] = "Genaue Symbolerkennung",
+        ["FilterPreciseIcons.Desc"] = "Gilt für „Invertiert (intelligent)“: Helle Buttons und Symbole auf dunklen Leisten (z. B. in Teams) bleiben weiß.",
 
         ["PointerPreview.Desc"] = "Vorschau: links ohne Zoom, rechts bei 3-fachem Zoom.",
         ["PointerTestLocator"] = "Suchhilfe testen",

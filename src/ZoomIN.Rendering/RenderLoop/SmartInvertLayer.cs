@@ -111,7 +111,8 @@ internal sealed class SmartInvertLayer : IDisposable
     /// smoothing has settled, and the ambient pass is skipped (M14 step 3).
     /// </param>
     public ID3D11ShaderResourceView? Prepare(
-        ID3D11DeviceContext context, ID3D11ShaderResourceView desktop, bool needed, bool protectPhotos, bool inputChanged = true)
+        ID3D11DeviceContext context, ID3D11ShaderResourceView desktop, bool needed, bool protectPhotos, bool inputChanged = true,
+        bool iconIslands = true)
     {
         if (!needed || !Active || _pass is null)
         {
@@ -144,7 +145,7 @@ internal sealed class SmartInvertLayer : IDisposable
         }
 
         var timed = _stopwatch?.Begin(context) == true;
-        _pass.Update(context, desktop, AlphaAfter(elapsed, _running), protectPhotos);
+        _pass.Update(context, desktop, AlphaAfter(elapsed, _running), protectPhotos, iconIslands);
         if (timed)
         {
             _stopwatch!.End(context);

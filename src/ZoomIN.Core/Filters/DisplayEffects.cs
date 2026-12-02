@@ -77,6 +77,9 @@ public sealed record DisplayEffects
     /// <summary>Smart inversion leaves colourful, detailed surroundings (photos, videos) original.</summary>
     public bool ProtectPhotos { get; init; } = true;
 
+    /// <summary>Smart inversion keeps light buttons and icons enclosed by dark areas original.</summary>
+    public bool PreciseIcons { get; init; } = true;
+
     /// <summary>"Schärfe" and "Fett" (M18, D1); where they apply decides <see cref="TextEnhancement.At(double, Smoothing)"/>.</summary>
     public TextEnhancement Enhancement { get; init; }
 
