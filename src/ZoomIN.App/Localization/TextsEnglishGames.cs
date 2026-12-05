@@ -7,7 +7,7 @@ internal static class TextsEnglishGames
     {
         ["NavGames"] = "Games",
         ["Games.Title"] = "Games",
-        ["Games.Intro"] = "ZoomIN brings its own adaptation for these games. It works inside the game and only changes the colours. While a game's adaptation is installed and active and the filter per window is on, ZoomIN's own colour filter does not act on that game, so nothing acts twice (your own window rule comes first).",
+        ["Games.Intro"] = "ZoomIN brings its own adaptation for these games. It works inside the game and only changes the colours. While a game's adaptation is installed and active, ZoomIN's own colour filter does not act on that game, so nothing acts twice. With the filter per window on, your own window rule for the game comes first.",
         ["Games.Desc.btd6"] = "Map dark with its hue kept and a light band along the track, menus dark with light text. Bloons, towers and projectiles stay colourful, bloons get a light rim.",
         ["Games.Status.NotFound"] = "Game not found",
         ["Games.Status.NotInstalled"] = "Adaptation not installed",

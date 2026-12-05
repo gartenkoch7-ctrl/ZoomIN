@@ -54,4 +54,8 @@ public static class WindowFilterPresets
         IsMedia(kind.Process) || (adaptationActive && GameCatalog.IsGame(kind.Process))
             ? WindowFilterChoice.None
             : WindowFilterChoice.Automatic;
+
+    /// <summary>A game of <see cref="GameCatalog"/> whose own adaptation is installed and on.</summary>
+    public static bool IsAdaptedGame(WindowKind kind, IReadOnlySet<string> adaptedGames) =>
+        adaptedGames.Contains(kind.Process) && GameCatalog.IsGame(kind.Process);
 }

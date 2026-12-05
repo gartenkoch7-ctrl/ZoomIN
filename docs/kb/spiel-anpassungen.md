@@ -13,9 +13,14 @@ Plan: [M20](../plan/m20-spiel-anpassungen.md). Ergebnisse des Spikes stehen unte
   `WindowFilterPresets.ChoiceWithoutRule(kind, adaptationActive)`), damit ZoomINs Farbfilter nicht
   doppelt wirkt – **nur solange seine Anpassung installiert und aktiv ist** (ADR-0034,
   Entscheidung 3). Eine Regel des Nutzers gewinnt weiterhin.
-- ⚠️ Gilt nur bei eingeschaltetem Filter pro Fenster. Ist er aus, wirkt ein Monitor-Farbfilter
-  (z. B. Invertieren) auch über dem Spiel, wie bei Foto- und Video-Apps (ADR-0020). Offen: die
-  Fenster eines angepassten Spiels auch dann ausnehmen (Änderung im `WindowTracker`).
+- Auch bei **ausgeschaltetem** Filter pro Fenster bleibt ein angepasstes Spiel ohne ZoomINs
+  Farbfilter: `WindowFilterResolver.Resolve` gibt seinen Fenstern dann `WindowPalette.Original`
+  (Prüfung `WindowFilterPresets.IsAdaptedGame`: Name in `AdaptedGames` **und** in `GameCatalog`),
+  allen anderen Fenstern den Monitorfilter. Regeln des Nutzers gelten dann nicht – sie gehören zum
+  Filter pro Fenster. Damit das wirkt, folgt der `WindowTracker` den Fenstern, solange
+  `WindowFilterOptions.TracksWindows` gilt (`Enabled` oder `AdaptedGames` nicht leer); gemessen
+  wird dabei nichts (`NeedsMeasurement` verlangt den eingeschalteten Filter), Kosten nur die
+  Fensterliste nach Fensterereignissen. Popups des Spiels erben `Original` von ihrem Besitzer.
 - Woher der Filter das weiß, ohne pro Fensterentscheidung auf die Platte zu schauen: In
   `settings.json` merkt sich `Games.Btd6.Installed` den zuletzt gesehenen Stand (gesetzt nach
   Installieren/Entfernen und beim Öffnen der Seite „Spiele“). Daraus baut

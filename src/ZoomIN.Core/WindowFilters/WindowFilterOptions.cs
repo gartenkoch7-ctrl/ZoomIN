@@ -46,6 +46,13 @@ public sealed record WindowFilterOptions
     [JsonIgnore]
     public IReadOnlySet<string> AdaptedGames { get; set; } = s_noGames;
 
+    /// <summary>
+    /// The windows must be followed: the filter per window is on, or an adapted game has to be kept
+    /// out of the monitor filter, which holds with the filter per window off too (ADR-0034, decision 3).
+    /// </summary>
+    [JsonIgnore]
+    public bool TracksWindows => Enabled || AdaptedGames.Count > 0;
+
     /// <summary>Light share in % from which a window counts as light. Higher sensitivity = lower share.</summary>
     public int ThresholdPercent => Sensitivity switch
     {

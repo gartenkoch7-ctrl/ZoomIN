@@ -46,7 +46,9 @@ internal sealed class WindowTracker : IDisposable
     {
         var started = Stopwatch.GetTimestamp();
         var options = _model.Options;
-        if (!options.Enabled)
+        // Off, the windows are still followed while an adapted game must stay unfiltered (ADR-0034);
+        // nothing is measured then, because NeedsMeasurement asks for the filter per window.
+        if (!options.TracksWindows)
         {
             HasPendingLooks = false;
             _model.Publish(WindowRegions.Empty);
@@ -79,7 +81,8 @@ internal sealed class WindowTracker : IDisposable
         }
 
         _states.EndListing(_raw.Count);
-        HasPendingLooks = pending;
+        // A look started before the filter was switched off would be of no use now; it resumes when on again.
+        HasPendingLooks = pending && options.Enabled;
 
         var palette = WindowLayout.Resolve(_tracked, options);
         var regions = WindowLayout.Build(_tracked, palette, TitleBarResolver.Resolve(_tracked, palette, options));
@@ -166,7 +169,7 @@ internal sealed class WindowTracker : IDisposable
             }
         }
 
-        HasPendingLooks = pending;
+        HasPendingLooks = pending && _model.Options.Enabled;
         return decided;
     }
 

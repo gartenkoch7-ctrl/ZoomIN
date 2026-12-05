@@ -7,7 +7,7 @@ internal static class TextsGermanGames
     {
         ["NavGames"] = "Spiele",
         ["Games.Title"] = "Spiele",
-        ["Games.Intro"] = "Für diese Spiele bringt ZoomIN eine eigene Anpassung mit. Sie wirkt im Spiel selbst und ändert nur die Farben. Solange die Anpassung eines Spiels installiert und aktiv ist und der Filter pro Fenster eingeschaltet ist, wirkt ZoomINs eigener Farbfilter auf dieses Spiel nicht, damit nichts doppelt wirkt (eine eigene Fensterregel geht vor).",
+        ["Games.Intro"] = "Für diese Spiele bringt ZoomIN eine eigene Anpassung mit. Sie wirkt im Spiel selbst und ändert nur die Farben. Solange die Anpassung eines Spiels installiert und aktiv ist, wirkt ZoomINs eigener Farbfilter auf dieses Spiel nicht, damit nichts doppelt wirkt. Ist der Filter pro Fenster eingeschaltet, geht eine eigene Fensterregel für das Spiel vor.",
         ["Games.Desc.btd6"] = "Karte dunkel mit erhaltenem Farbton und einem hellen Band entlang der Strecke, Menüs dunkel mit heller Schrift. Bloons, Türme und Geschosse bleiben bunt, Bloons bekommen einen hellen Rand.",
         ["Games.Status.NotFound"] = "Spiel nicht gefunden",
         ["Games.Status.NotInstalled"] = "Anpassung nicht installiert",
