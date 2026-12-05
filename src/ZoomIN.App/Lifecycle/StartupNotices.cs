@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using ZoomIN.App.Games;
 using ZoomIN.App.Settings;
 using ZoomIN.App.Updates;
 using ZoomIN.Core.Diagnostics;
@@ -10,7 +11,8 @@ namespace ZoomIN.App.Lifecycle;
 /// <summary>
 /// Tray notices of a tray app start: a new version (checked in the background if allowed),
 /// missing UIAccess (ADR-0017) and, once after the update, the new mouse follow mode (M17 A1).
-/// None may disturb the magnifier.
+/// Also starts the background look at which game adaptations are installed (M20). None may
+/// disturb the magnifier.
 /// </summary>
 public sealed class StartupNotices
 {
@@ -20,11 +22,12 @@ public sealed class StartupNotices
     private readonly SettingsService _settings;
     private readonly SettingsLoader _loader;
     private readonly ILocalizer _texts;
+    private readonly GameInstallCheck _games;
     private readonly ILogger _log;
 
     public StartupNotices(
         ITrayIcon tray, UpdateService updates, IUiAccessProbe uiAccess, SettingsService settings, SettingsLoader loader,
-        ILocalizer texts, ILogger<StartupNotices> log)
+        ILocalizer texts, GameInstallCheck games, ILogger<StartupNotices> log)
     {
         _tray = tray;
         _updates = updates;
@@ -32,6 +35,7 @@ public sealed class StartupNotices
         _settings = settings;
         _loader = loader;
         _texts = texts;
+        _games = games;
         _log = log;
     }
 
@@ -39,6 +43,7 @@ public sealed class StartupNotices
     {
         _updates.UpdateAvailable += update => _tray.Notify(_texts.Get("UpdateTitle"), _texts.Format("UpdateText", update.Version));
         _ = RunUpdateChecksAsync();
+        _games.Start();
 
         _loader.ReportMigration();
 

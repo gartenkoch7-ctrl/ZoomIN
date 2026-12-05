@@ -126,6 +126,7 @@ Bei M11 entfernt: volle Pfade in Settings-, Profil-, Backup- und Update-Meldunge
 | `zoomin.games.install` | app | Spiel-Anpassung installieren (M20, ADR-0034) nach Zustimmung im Warndialog bzw. „Aktualisieren“: ggf. MelonLoader laden und prüfen, entpacken, Mod kopieren, Manifest und Live-Konfiguration schreiben. Tags `zoomin.game` (`btd6`), `zoomin.games.result` (`Ok`, `GameRunning`, `ModFileMissing`, `DownloadFailed`, `ChecksumMismatch`, `AccessDenied`, `Failed`, `Busy` (anderer Vorgang für das Spiel läuft), `ConfigNotWritten`; ≠ `Ok` → Status Error). Darunter `zoomin.games.config` |
 | `zoomin.games.uninstall` | app | Spiel-Anpassung entfernen (Tags `zoomin.game`, `zoomin.games.result`) |
 | `zoomin.games.config` | app | Live-Konfiguration für den Mod schreiben (nach der Installation und bei jedem Umschalten; Tags `zoomin.game`, `zoomin.games.enabled`; Fehler: Ausnahmetyp) |
+| `zoomin.games.check` | app | Beim Start im Hintergrund: ist die Spiel-Anpassung installiert? Speichert das Ergebnis, damit der Filter je Fenster ein angepasstes Spiel sofort in Ruhe lÃ¤sst (auch nach Installation von Hand oder Entfernen auÃerhalb von ZoomIN). Tags `zoomin.game`, `zoomin.games.installed` |
 
 ## Katalog: Messwerte
 Nur mit Export-Adresse und Stufe „Ausführlich“/„Benutzerdefiniert + Messwerte“. Im Render-Loop
@@ -272,6 +273,8 @@ ohne Allokation, auch mit dem SDK als Zuhörer (`RenderMetricsTests`).
 | 1802 | Info | Game {Game}: {Operation} from the settings page: {Result} – `install`/`update`/`uninstall`, Ergebnis wie `zoomin.games.result` |
 | 1803 | Fehler | Game {Game}: {Operation} from the settings page failed – unerwartete Ausnahme in einem Knopf der Seite „Spiele“; die Seite zeigt „hat nicht geklappt“ |
 | 1804 | Fehler | The settings page for games could not be opened – unerwartete Ausnahme beim Öffnen der Seite „Spiele“; die Seite zeigt einen Hinweis statt abzustürzen |
+| 1805 | Info | Game {Game}: adaptation installed at start: {Installed} â nur wenn die StartprÃ¼fung den gespeicherten Stand Ã¤ndert |
+| 1806 | Warnung | Game {Game}: install state not checked at start: {Reason} â Ausnahmetyp beim Lesen des Spielordners; der gespeicherte Stand bleibt, die Seite âSpieleâ prÃ¼ft erneut |
 | 2001 | Fehler | UI Automation is unavailable; focus tracking is off |
 | 2002 | Info | Caret source in {Process}: {Source} |
 | 2003 | Fehler | Reading focus and caret failed; tracking goes on with the system caret |

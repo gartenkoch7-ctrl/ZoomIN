@@ -78,6 +78,7 @@ internal static class ServiceRegistration
         services.AddSingleton<IGameModConfigWriter, GameModConfigWriter>();
         services.AddSingleton<IGameModInstaller, GameModInstaller>();
         services.AddSingleton<GameAdaptationSettings>();
+        services.AddSingleton<GameInstallCheck>();
 
         // Mouse buffer and axis lock (A6): tray app only; the fence itself is part of the engine.
         services.AddSingleton<IHoldKeyWatch, Win32HoldKeyWatch>();

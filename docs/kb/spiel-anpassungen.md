@@ -23,11 +23,17 @@ Plan: [M20](../plan/m20-spiel-anpassungen.md). Ergebnisse des Spikes stehen unte
   Fensterliste nach Fensterereignissen. Popups des Spiels erben `Original` von ihrem Besitzer.
 - Woher der Filter das weiß, ohne pro Fensterentscheidung auf die Platte zu schauen: In
   `settings.json` merkt sich `Games.Btd6.Installed` den zuletzt gesehenen Stand (gesetzt nach
-  Installieren/Entfernen und beim Öffnen der Seite „Spiele“). Daraus baut
+  Installieren/Entfernen, beim Öffnen der Seite „Spiele“ und beim Start durch
+  `App/Games/GameInstallCheck`). Daraus baut
   `GameOptions.AdaptedProcesses()` die Programmnamen, die als `WindowFilterOptions.AdaptedGames`
   (nicht gespeichert) beim Start und bei jeder Änderung (`App/Games/GameAdaptationSettings`) in den
-  Filter gehen. Wird das Spiel an ZoomIN vorbei deinstalliert, gilt der alte Stand bis zum nächsten
-  Öffnen der Seite.
+  Filter gehen.
+- Startprüfung (`GameInstallCheck`, aus `StartupNotices.Start`): liest Spielordner und Mod-Status im
+  Hintergrund, speichert eine Änderung auf dem UI-Thread (nicht, solange ein Installieren/Entfernen
+  der Seite läuft). Grund: Ein Mod, der an ZoomIN vorbei installiert wurde (von Hand, beim
+  Entwickeln), stand als `Installed = false` – BTD6 bekam „Invertiert (intelligent)“ obendrauf, bis
+  jemand die Seite öffnete (Beobachtung 2026-12-05). Wird das Spiel während ZoomIN läuft an ZoomIN
+  vorbei geändert, gilt der alte Stand bis zum nächsten Start oder Öffnen der Seite.
 
 ### Spiel finden (`Platform/Games/SteamGameLocator`)
 1. Steam-Ordner aus `HKCU\Software\Valve\Steam`, Wert `SteamPath` (Schrägstriche, wird normalisiert).
