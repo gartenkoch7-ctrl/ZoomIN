@@ -125,7 +125,8 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 - `MapDarkener`: Karte und Kulisse des Hauptmenüs dunkler, Farbton bleibt.
 - `PanelDarkener` + `PanelNames`: Menü-Panels dunkel, dunkle Schrift hell.
 - `BloonOutline`: heller Rand hinter jedem Bloon.
-- `TrackOutline`: Band entlang der Bloon-Strecke (gelber Rand, dunkle Kontur, leicht helle Füllung).
+- `TrackOutline` + `TrackField`: Band entlang der Bloon-Strecke (gelber Rand, dunkle Kontur, leicht
+  helle Füllung), als Distanzfeld-Textur.
 
 ### Wie die Karten gebaut sind
 - Wurzelobjekt `Map` (im Spiel) bzw. `MainMenuWorld` (Hauptmenü). Alles darunter ist Kulisse;
@@ -146,19 +147,62 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 ### Menüs (die blauen Popups mit weißer Schrift)
 - Panels erkennt der Mod am Sprite-Namen (`MainBGPanelBlueNotches`, `SmallFrameThin` (blau
   eingefärbt), `BrownInsertPanel`, `InsertPanelWhiteRound`, `SmallSquareWhite` …), Ausschlüsse für
-  Knöpfe, Icons, Sterne, Medaillen. `Image.color` × 0,38; TMP-Text mit Helligkeit < 0,45 wird
-  hell (0,92 / 0,94 / 0,97). Weiße Schrift bleibt weiß und steht jetzt auf dunklem Grund.
+  Knöpfe, Icons, Sterne, Medaillen. `Image.color` × 0,38. Weiße Schrift bleibt weiß und steht jetzt auf dunklem Grund.
+- **Texte reines Weiß** (`TextColours`, 2026-12-05): grau (0,5 / 0,926), dunkel (Maximum < 0,5)
+  oder gedeckt (Sättigung < 0,65, z. B. Braun 0,808/0,608/0,337) → `(1, 1, 1)`. Das frühere Hellgrau
+  des Mods (0,92/0,94/0,97) sah nicht sauber aus. Signalfarben bleiben: Grün (Preise, XP), Gold
+  (Kosten), Gelb (Bänder), Rot. Gemessen mit Probe-Befehl `texts`: keine Farb-Tags im Text, keine
+  Vertex-Verläufe, keine animierten Textfarben in Hauptmenü, Affenauswahl, Upgrade-Ansicht,
+  Schwierigkeit und im Spiel (Sandkasten).
 - Setzt das Spiel eine Farbe neu, wendet der Mod sie erneut an; beim Ausschalten setzt er nur
   zurück, was noch seine Farbe trägt.
+- **Fast schwarz (× 0,1, Wunsch des Nutzers 2026-12-05):** blaue Knöpfe (`BlueBtn`,
+  `BlueBtnSquare`, `BlueBtnCircleSmall`, `BlueBtnLong` – weiße Schrift auf Hellblau war schlecht
+  lesbar), die Klassen-Felder hinter den Affen in der Turmliste (`TowerContainerPrimary/Military/
+  Magic/Support/Hero`, ab Werk weiß/grün/lila/gold) und die blauen Kacheln der Upgrade-Ansicht
+  (`UpgradeContainerBlue`), dazu die Klassen-Reiter der Affenauswahl (`PrimaryBtn`,
+  `MilitaryBtn`, `MagicBtn`, `SupportBtn`). Die Icons darauf bleiben original und heben sich
+  sauber ab. Gesperrte Felder tragen das Material `GrayscaleUI` – Farbe × 0,1 wirkt dort gleich.
+- **Animierte Grafiken** (`DrivenColours`): Die Upgrade-Kacheln und `TowerContainerPrimaryLarge`
+  bekommen ihre `Image.color` jedes Bild vom Spiel neu gesetzt (im Test 2026-12-05 blieb die Farbe
+  trotz Mod bei 1,0). Erkennung: Beim nächsten Durchlauf steht wieder genau die Originalfarbe da.
+  Dann dunkelt der Mod über `CanvasRenderer.SetColor` ab (multipliziert mit der Grafikfarbe, von
+  der Animation unberührt). Ein Knopf-Übergang (`CrossFadeColor`) setzt diese Farbe ebenfalls;
+  dann wird sein Wert das neue Original. Log: „UI: n effect(s) hidden, m animated graphic(s)
+  darkened“ (in der Upgrade-Ansicht 16).
+- **Ausgeblendet** (`EffectHider`, Komponente `enabled = false`, nicht Alpha, weil das Spiel die
+  Farbe der Sterne animiert): `GodRay`, `GodRaySmallUi`, `paragonpattern01/02`,
+  `GlowSkillStarParagon(Text)` – gilt überall, betrifft vor allem die Upgrade-Ansicht
+  (`TowerUpgradesUI`), aber auch Strahlen im Hauptmenü. Auswahlrahmen (`…GlowOutline…`) bleiben.
+  Beim Ausschalten schaltet der Mod sie wieder ein (auch eins, das das Spiel inzwischen selbst
+  ausgeschaltet hätte – bei reiner Deko hingenommen).
+- Rollen nach Namen in `PanelNames.RoleOf` (`UiRole`: `Keep`, `Panel`, `Black`, `Hide`); Schwarz
+  und Ausblenden gehen vor den Ausschlüssen für Knöpfe/Effekte.
 
 ### Strecke
 - Pfade aus `InGame.instance.bridge.Simulation.map.mapModel.paths[].points[].point` (`SMath.Vector3`,
-  Simulations-Einheiten). Unity-Welt = (x, z, −y), am Bildschirm geprüft; das Band liegt 0,5 höher.
-- Je Pfad ein `LineRenderer` mit einer 1×32-Textur quer zur Breite (dunkle Kontur, gelber Rand,
-  schwache Füllung), Material `Sprites/Default` mit `HideAndDontSave`. Einmal pro Karte gebaut
-  (Zeiger der Karte alle 30 Bilder geprüft), nichts pro Bild.
-- Breite der Strecke auf Affenaue ≈ 15 Sim-Einheiten, Band 17. An Kreuzungen laufen die Ränder
-  über die Strecke (bewusst so gelassen).
+  Simulations-Einheiten). Unity-Welt = (x, z, −y), am Bildschirm geprüft.
+- **Distanzfeld** (`TrackField`): eine Textur über den Boden der Strecke (0,25 Sim-Einheiten je
+  Texel, höchstens 4096 je Seite). Jedes Texel färbt sich nach dem Abstand zum nächsten Pfad:
+  außen dunkle Kontur (1,06), dann gelber Rand (2,66), innen schwach hell; Übergänge über ein
+  Texel weich. Gezeichnet als **ein** Viereck (`MeshRenderer`, `Sprites/Default`,
+  `HideAndDontSave`) in Höhe max(z) + 0,5. Einmal pro Karte gebaut (Zeiger der Karte alle 30
+  Bilder geprüft), nichts pro Bild; Textur und Mesh werden beim Kartenwechsel zerstört.
+- Warum kein `LineRenderer` mehr: Als Linien liefen die gelben Ränder quer über Kreuzungen, und die
+  Füllung lag doppelt. Linien an Kreuzungen zu kappen ließ bei flachen Kreuzungswinkeln schiefe
+  Enden und Keile ohne Füllung (Karte 2). Das Distanzfeld ist die Vereinigung aller Pfade:
+  Kreuzungen, Abzweige und gemeinsame Stücke kommen bei jedem Winkel sauber, die Füllung genau
+  einmal, Kurven und Enden rund (Beobachtung 2026-12-05, Karten 1–3 geprüft).
+- Breite der Strecke auf Affenaue ≈ 15 Sim-Einheiten, Band 17 (halbe Breite 8,5).
+- Karte 3 hat 8 Pfade und Höhe bis 2; Felsen und Brücken der Spielgrafik liegen über dem Band.
+- Textur auf Karten 1–3 bis ca. 1700×1600 Texel (≈ 11 MB RGBA), Aufbau beim Laden der Karte.
+- **Grasbüschel** (`GrassUnderTrack`): 3D-Meshes unter `Map/Environment/Grass/<Büschel>/Grass@Wave/
+  NonKeyableGrp/Grass` (Sortierung Default:0), höher als das Band und deshalb darüber gezeichnet.
+  Büschel, die das Band berühren (Name „grass“ im Pfad, Ausdehnung < 30, Oberkante über dem Band),
+  werden am Büschel-Objekt (höchster Elternteil mit nur diesem Renderer, über der Wellen-Animation)
+  in y auf 2 % gestaucht, notfalls unter das Band gesenkt. Die Kamera sieht die Halme von der
+  Seite, flach sind sie praktisch unsichtbar; Büschel neben dem Band bleiben. Zurückgesetzt bei
+  Kartenwechsel oder wenn das Band ausgeht. Affenaue: 11 Büschel.
 - Braucht eine Referenz auf `Assembly-CSharp.dll` (Interop des Spielcodes).
 
 ### Bloon-Rand
@@ -187,7 +231,9 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 ### Testen ohne Maus
 Das Spike-Werkzeug `mods/spike/Btd6Probe` (nicht ausgeliefert) liest Befehle aus
 `UserData\ZoomINProbe\cmd.txt`: `dump`, `buttons`, `click <Pfad oder Beschriftung>`,
-`props <Pfadteil>` (Shader-Eigenschaften), `blit`, `panels`. Damit lässt sich das Spiel per Skript
+`props <Pfadteil>` (Shader-Eigenschaften), `blit`, `panels`. `texts` schreibt jede sichtbare TMP-Schrift mit
+Farbe, Farb-Tags, Verlauf, Materialfarben und Änderung seit dem letzten Aufruf nach `texts.txt`
+(enthält Spieltexte, auch den Kontonamen im Modding-Popup – nicht weitergeben). Damit lässt sich das Spiel per Skript
 bis in eine Karte steuern, wenn ein anderes Fenster vor dem Spiel liegt.
 - `shot`: rendert die Kameras nach `UserData\ZoomINProbe\shot.png` (ein Bildschirmfoto des
   DX12-Fensters von außen ist schwarz, wenn das Spiel verdeckt ist).

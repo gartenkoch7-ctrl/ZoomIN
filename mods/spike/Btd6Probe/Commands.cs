@@ -22,6 +22,7 @@ internal sealed class Commands
     private readonly PanelDarken _panels;
     private readonly ShaderProps _props;
     private readonly Screenshot _shot;
+    private readonly TextProbe _texts;
     private readonly string _file;
     private int _frames;
 
@@ -34,6 +35,7 @@ internal sealed class Commands
         _panels = new PanelDarken(log);
         _props = new ShaderProps(log);
         _shot = new Screenshot(log);
+        _texts = new TextProbe(log);
         _file = Path.Combine(MelonEnvironment.UserDataDirectory, "ZoomINProbe", "cmd.txt");
     }
 
@@ -69,6 +71,7 @@ internal sealed class Commands
             case "click": Click(arg); break;
             case "props": _props.Write(arg); break;
             case "shot": _shot.Write(Path.GetDirectoryName(_file)); break;
+            case "texts": _texts.Write(Path.GetDirectoryName(_file)); break;
             default: _log.Warning($"Unknown command: {verb}"); break;
         }
     }
