@@ -10,9 +10,9 @@ namespace ZoomIN.Mods.Btd6;
 /// Menus and popups: panel backgrounds (the light blue and brown boards) get darker with their hue
 /// kept, grey and dull texts turn pure white (see <see cref="TextColours"/>); blue buttons, the
 /// class boards of the tower list and the blue upgrade tiles turn nearly black; rays, patterns
-/// and other decoration (glitter, sparkles, pulsing glows) are switched off; green, red and yellow
-/// buttons get darker with their hue kept; icons get a thin light outline (<see cref="IconOutliner"/>).
-/// Other buttons stay original, so they still stand out.
+/// and other decoration (glitter, sparkles, pulsing glows) are switched off; other buttons get
+/// their own colour darker with the symbol kept bright (<see cref="ButtonRecolour"/>); icons get a
+/// thin light outline (<see cref="IconOutliner"/>).
 /// Popups appear at any time, so the UI is looked at a few times a second; each graphic is
 /// changed once and changed again only if the game sets a new colour.
 /// </summary>
@@ -29,10 +29,11 @@ internal sealed class PanelDarkener
 
     private readonly MelonLogger.Instance _log;
     private readonly Dictionary<IntPtr, Entry> _changed = new();
-    private readonly Dictionary<IntPtr, UiRole> _roles = new();
+    private readonly UiRoleCache _roles = new();
     private readonly EffectHider _effects = new();
     private readonly DrivenColours _driven = new();
     private readonly IconOutliner _icons = new();
+    private readonly ButtonRecolour _buttons = new();
     private readonly List<IntPtr> _dead = new();
     private bool _on;
     private int _frames;
@@ -61,13 +62,26 @@ internal sealed class PanelDarkener
         var hidden = _effects.Count;
         var driven = _driven.Count;
         var icons = _icons.Count;
+        var buttons = _buttons.Count;
         foreach (var img in UnityEngine.Object.FindObjectsOfType<Image>())
         {
-            var role = RoleOf(img.sprite);
+            var role = _roles.RoleOf(img.sprite);
             if (role != UiRole.Icon)
             {
                 // The game swapped an icon for another kind of sprite: no outline on that.
                 _icons.Remove(img);
+            }
+
+            if (role != UiRole.Button)
+            {
+                _buttons.Release(img);
+            }
+            else if (!_buttons.Apply(img))
+            {
+                // No colour painted into the sprite: a white sprite tinted by the image colour
+                // (the light blue reset buttons) is darkened like a panel, its symbol is a child
+                // image and stays bright. Grey or white buttons stay as they are.
+                role = ButtonPixels.IsTint(img.color) ? UiRole.Panel : UiRole.Keep;
             }
 
             if (role == UiRole.Hide)
@@ -75,14 +89,14 @@ internal sealed class PanelDarkener
                 _driven.Release(img);
                 _effects.Hide(img);
             }
-            else if (role == UiRole.Keep)
+            else if (role is UiRole.Keep or UiRole.Icon or UiRole.Button)
             {
+                // These keep the game's colour; icons get an outline, buttons show a darker copy.
                 Release(img);
-            }
-            else if (role == UiRole.Icon)
-            {
-                Release(img);
-                _icons.Add(img);
+                if (role == UiRole.Icon)
+                {
+                    _icons.Add(img);
+                }
             }
             else if (_driven.Contains(img))
             {
@@ -104,9 +118,10 @@ internal sealed class PanelDarkener
         }
 
         // Once per new screen, not per frame: tells from the log what the mod found there.
-        if (_effects.Count > hidden || _driven.Count > driven || _icons.Count > icons)
+        if (_effects.Count > hidden || _driven.Count > driven || _icons.Count > icons || _buttons.Count > buttons)
         {
-            _log.Msg($"UI: {_effects.Count} effect(s) hidden, {_driven.Count} animated graphic(s) darkened, {_icons.Count} icon(s) outlined");
+            _log.Msg($"UI: {_effects.Count} effect(s) hidden, {_driven.Count} animated graphic(s) darkened, "
+                + $"{_icons.Count} icon(s) outlined, {_buttons.Count} button(s) recoloured ({_buttons.Copies} sprite copies)");
         }
 
         if (++_scans % PruneScans == 0)
@@ -125,9 +140,11 @@ internal sealed class PanelDarkener
             }
         }
 
-        _log.Msg($"Panels restored: {_changed.Count}, animated {_driven.Count}, effects shown again: {_effects.Count}, outlines removed: {_icons.Count}");
+        _log.Msg($"Panels restored: {_changed.Count}, animated {_driven.Count}, effects shown again: {_effects.Count}, "
+            + $"outlines removed: {_icons.Count}, buttons restored: {_buttons.Count}");
         _changed.Clear();
         _icons.RemoveAll();
+        _buttons.RestoreAll();
         _driven.RestoreAll();
         _effects.ShowAll();
     }
@@ -183,27 +200,8 @@ internal sealed class PanelDarkener
         graphic.color = applied;
     }
 
-    private UiRole RoleOf(Sprite sprite)
-    {
-        if (sprite == null)
-        {
-            return UiRole.Keep;
-        }
-
-        if (!_roles.TryGetValue(sprite.Pointer, out var role))
-        {
-            role = PanelNames.RoleOf(sprite.name);
-            _roles[sprite.Pointer] = role;
-        }
-
-        return role;
-    }
-
     private void Prune()
     {
-        // The verdict cache is keyed by native pointers; once a sprite is unloaded (scene change)
-        // its address may be reused by another sprite, e.g. a button. Rebuilding it now and then
-        // costs one name lookup per sprite.
         _roles.Clear();
         _dead.Clear();
         foreach (var pair in _changed)
@@ -222,6 +220,7 @@ internal sealed class PanelDarkener
         _driven.Prune();
         _effects.Prune();
         _icons.Prune();
+        _buttons.Prune();
     }
 
     private static Color Changed(Color c, UiRole role)

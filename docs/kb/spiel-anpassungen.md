@@ -185,15 +185,35 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 - Außerdem ausgeblendet, nur bei **ganzem** Namen (ohne „(Clone)“): `GlowyStar` (Glitzersterne,
   ~80 je Bildschirm), `SparkleUI`, `GlowUi` (cyanfarbener Schein), `SmallSquareGlow` (pulsierender
   Schein, Alpha 0,02–0,55). `SmallSquareGlowOutline` (Auswahl) bleibt.
-- **Signalknöpfe** `GreenBtn…`, `RedBtn…`, `YellowBtn…`, `OrangeBtn…`: Rolle `Panel` (dunkler, Farbton
-  bleibt), damit die weiße Schrift darauf lesbar ist.
+- **Knöpfe** (Name enthält `Btn`, außer `Glow…` und den blauen `Black`-Knöpfen, dazu
+  `ResetActivatedAbilityIcon`, `ResetPopCountIcon`): Rolle `Button`. Ihre Farbe steckt meist im
+  Sprite selbst (hellblau, grün, rot, braun); `Image.color` abzudunkeln hätte auch das weiße Symbol
+  abgedunkelt (Nutzerwunsch 2026-12-05: „nicht einfach dunkel, der Inhalt muss sauber bleiben“).
+  `ButtonRecolour` liest das Sprite einmal aus seinem Atlas (Blit in eine RenderTexture,
+  `ReadPixels`; Atlanten sind nicht lesbar), `ButtonPixels` sucht den Farbton, der ≥ 40 % des
+  äußeren Bands (22 % der kürzeren Seite, ab dem ersten deckenden Pixel je Zeile/Spalte) füllt, und
+  dunkelt per Flutfüllung vom Band aus nur die zusammenhängende Fläche dieses Farbtons ab (× 0,3,
+  ±25° Farbton, weiche Kante). Symbole, Umrisse und andere Farben bleiben hell. Die Kopie
+  (`… (ZoomIN)`) ersetzt das Sprite; beim Ausschalten kommt das Original zurück.
+  - Atlas-Sprites sind oft **beschnitten** (`textureRect` kleiner als `rect`, Rand nicht
+    gespeichert): Der Teil wird an `textureRectOffset` in eine Textur in voller Größe gelegt, sonst
+    sitzt die Kopie verschoben. Gedrehte Sprites werden übersprungen. `GetPixels32` liefert ein
+    Il2Cpp-Array → `ToArray()`.
+  - Hat das Sprite keine eigene Farbe (weiß, vom `Image.color` getönt, etwa der hellblaue
+    Fähigkeiten-Reset), wird es wie ein Panel abgedunkelt; das Symbol ist dort ein eigenes Bild.
+  - **Bildknöpfe** bleiben original (`s_picture`): Hauptmenü (`HomeMonkeysBtn`, `LegendsBtn`,
+    `AchievementsBtn`, `StoreBtn`, `…EventBtn` …), Schwierigkeit der Karten (`Map…Btn`), Modi
+    (`ModeSelect…Btn`, `DeflationBtn`, `SandboxBtn`). Ihre Farben sind das Bild: Der Hauptfarbton
+    am Rand war Fell, Ballon oder Waffe, und das Bild wurde dunkel (getestet 2026-12-05).
+  - Im Spiel (Affenaue, Sandkasten) ≈ 20 Knöpfe, ≈ 30 Kopien nach Menü und Spiel.
 - **Icons** (Name endet auf `Icon` oder `Portrait`, z. B. `DartMonkeyIcon(Clone)`, `CoinIcon`,
   `Sheriff1Portrait`): Farbe bleibt, `IconOutliner` hängt eine `UnityEngine.UI.Outline` an (weiß,
   Alpha 0,85, Abstand 1,5). Ihr eigener Rand ist dunkel und verschwand auf den schwarzen Kacheln.
   Icons mit eigenem `Shadow`/`Outline` des Spiels bleiben unberührt; beim Ausschalten oder wenn das
   Spiel das Sprite tauscht, wird die Komponente zerstört. Im Spiel (Affenaue) ≈ 75 Icons.
-- Rollen nach Namen in `PanelNames.RoleOf` (`UiRole`: `Keep`, `Panel`, `Black`, `Hide`, `Icon`);
-  Reihenfolge: Schwarz, Ausblenden, Signalknopf, Icon, dann Panel/Keep.
+- Rollen nach Namen in `PanelNames.RoleOf` (`UiRole`: `Keep`, `Panel`, `Black`, `Hide`, `Icon`,
+  `Button`); Reihenfolge: Schwarz, Ausblenden, Knopf (Bildknopf → Keep), Icon, dann Panel/Keep.
+  Gemerkt je Sprite in `UiRoleCache`.
 - Ab 2026-12-05 bekommt BTD6 keinen ZoomIN-Filter mehr, sobald die Anpassung installiert ist – auch
   wenn sie an ZoomIN vorbei kopiert wurde und ZoomIN neu startet (`GameInstallCheck`). „Installiert“
   heißt: ZoomINs `UserData/ZoomIN/install.json` liegt im Spielordner. Ein von Hand kopierter Mod

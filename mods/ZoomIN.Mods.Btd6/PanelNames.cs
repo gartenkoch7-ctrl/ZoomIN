@@ -23,6 +23,13 @@ internal enum UiRole
 
     /// <summary>Icon (monkey, upgrade, coin, lives): colour kept, thin light outline added.</summary>
     Icon,
+
+    /// <summary>
+    /// Button with its colour painted into the image (light blue game buttons, green and red
+    /// buttons, the wooden rings of the main menu): only that colour gets darker, the symbol
+    /// stays bright (<see cref="ButtonRecolour"/>).
+    /// </summary>
+    Button,
 }
 
 /// <summary>
@@ -47,9 +54,18 @@ internal static class PanelNames
     // square glow. "SmallSquareGlowOutline" marks the selected item and stays.
     private static readonly string[] s_hideExact = { "GlowyStar", "SparkleUI", "GlowUi", "SmallSquareGlow" };
 
-    // Signal buttons (GreenBtnLong, RedBtnLong, YellowBtn …): darker with their hue kept, so the
-    // white text on them stands out; the colour still says what they do.
-    private static readonly string[] s_signal = { "GreenBtn", "RedBtn", "YellowBtn", "OrangeBtn" };
+    // Light blue buttons in the game whose sprite is named like an icon (2026-12-05).
+    private static readonly string[] s_button = { "ResetActivatedAbility", "ResetPopCount" };
+
+    // Round picture buttons: main menu (the wooden ring is "HomeBtnContainer"), map difficulty
+    // (MapBeginnerBtn …), difficulty and mode (ModeSelectEasyBtn, DeflationBtn …). Their colours are
+    // the picture; darkening its main hue darkened the picture itself (seen 2026-12-05).
+    private static readonly string[] s_picture =
+    {
+        "HomeMonkeysBtn", "HomeInstaPowersBtn", "HomeMonkeyKnowledgeBtn", "LegendsBtn", "AchievementsBtn",
+        "StoreBtn", "EventRaceBtn", "EventBtn", "MailBoxBtn", "RogueBoostsBtn", "Map", "ModeSelect",
+        "DeflationBtn", "SandboxBtn",
+    };
     private static readonly string[] s_panel = { "Panel", "Insert", "BG", "Frame", "SmallSquareWhite", "Window", "Container" };
     private static readonly string[] s_keep = { "Btn", "Button", "Icon", "Pip", "Glow", "Ray", "Star", "Medal", "Tower", "Sparkle" };
 
@@ -71,9 +87,12 @@ internal static class PanelNames
             return UiRole.Hide;
         }
 
-        if (ContainsAny(name, s_signal))
+        // GreenBtnLong, SettingsBtn, FastForwardBtn, HomeBtnContainer … and the mod's own copies
+        // ("… (ZoomIN)"), so a copy keeps its role. "GlowBtnCircle" is a glow.
+        if (ContainsAny(name, s_button)
+            || (name.Contains("Btn", StringComparison.Ordinal) && !name.Contains("Glow", StringComparison.OrdinalIgnoreCase)))
         {
-            return UiRole.Panel;
+            return ContainsAny(name, s_picture) ? UiRole.Keep : UiRole.Button;
         }
 
         // DartMonkeyIcon(Clone), EngineerMonkeyicon, CoinIcon, Sheriff1Portrait; not "IconBg" and the like.

@@ -15,6 +15,21 @@ internal sealed class Screenshot
 
     public Screenshot(MelonLogger.Instance log) => _log = log;
 
+    /// <summary>
+    /// The finished frame with the overlay UI: read from the back buffer at the end of the frame
+    /// (ScreenCapture.CaptureScreenshot fails through the interop).
+    /// </summary>
+    public System.Collections.IEnumerator WriteScreen(string file)
+    {
+        yield return new WaitForEndOfFrame();
+        var image = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+        image.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+        image.Apply();
+        File.WriteAllBytes(file, ImageConversion.EncodeToPNG(image));
+        Object.Destroy(image);
+        _log.Msg($"Screen written: {file}");
+    }
+
     public void Write(string folder)
     {
         var width = Screen.width;

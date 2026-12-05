@@ -10,7 +10,8 @@ namespace ZoomIN.Mods.Btd6Probe;
 
 /// <summary>
 /// Spike only: lets the agent drive the game without a mouse. Reads UserData/ZoomINProbe/cmd.txt,
-/// one command per line, then deletes it: "dump", "map", "menus", "buttons", "click &lt;text&gt;".
+/// one command per line, then deletes it: "dump", "map", "menus", "buttons", "click &lt;text&gt;",
+/// "screen" (whole frame with UI).
 /// "click" presses the first active button whose path or label contains the text.
 /// </summary>
 internal sealed class Commands
@@ -72,8 +73,16 @@ internal sealed class Commands
             case "props": _props.Write(arg); break;
             case "shot": _shot.Write(Path.GetDirectoryName(_file)); break;
             case "texts": _texts.Write(Path.GetDirectoryName(_file)); break;
+            case "screen": Screen(); break;
             default: _log.Warning($"Unknown command: {verb}"); break;
         }
+    }
+
+    // The whole frame as the player sees it, UI included ("shot" renders the cameras only).
+    private void Screen()
+    {
+        var file = Path.Combine(Path.GetDirectoryName(_file)!, "screen.png");
+        MelonCoroutines.Start(_shot.WriteScreen(file));
     }
 
     private void Buttons()
