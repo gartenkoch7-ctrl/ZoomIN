@@ -18,8 +18,11 @@ internal enum UiRole
     /// </summary>
     Black,
 
-    /// <summary>Decoration of the upgrade view (rays, patterns, glittering stars): not drawn.</summary>
+    /// <summary>Decoration (rays, patterns, glittering stars, sparkles, pulsing glows): not drawn.</summary>
     Hide,
+
+    /// <summary>Icon (monkey, upgrade, coin, lives): colour kept, thin light outline added.</summary>
+    Icon,
 }
 
 /// <summary>
@@ -39,6 +42,14 @@ internal static class PanelNames
 
     // Upgrade view: GodRay, GodRaySmallUi, paragonpattern01/02, GlowSkillStarParagon(Text).
     private static readonly string[] s_hide = { "GodRay", "paragonpattern", "GlowSkillStar" };
+
+    // Whole names only (2026-12-05): glittering stars, sparkles, the cyan glow and the pulsing
+    // square glow. "SmallSquareGlowOutline" marks the selected item and stays.
+    private static readonly string[] s_hideExact = { "GlowyStar", "SparkleUI", "GlowUi", "SmallSquareGlow" };
+
+    // Signal buttons (GreenBtnLong, RedBtnLong, YellowBtn …): darker with their hue kept, so the
+    // white text on them stands out; the colour still says what they do.
+    private static readonly string[] s_signal = { "GreenBtn", "RedBtn", "YellowBtn", "OrangeBtn" };
     private static readonly string[] s_panel = { "Panel", "Insert", "BG", "Frame", "SmallSquareWhite", "Window", "Container" };
     private static readonly string[] s_keep = { "Btn", "Button", "Icon", "Pip", "Glow", "Ray", "Star", "Medal", "Tower", "Sparkle" };
 
@@ -54,12 +65,37 @@ internal static class PanelNames
             return UiRole.Black;
         }
 
-        if (ContainsAny(name, s_hide))
+        var bare = name.EndsWith("(Clone)", StringComparison.Ordinal) ? name[..^"(Clone)".Length] : name;
+        if (ContainsAny(name, s_hide) || EqualsAny(bare, s_hideExact))
         {
             return UiRole.Hide;
         }
 
+        if (ContainsAny(name, s_signal))
+        {
+            return UiRole.Panel;
+        }
+
+        // DartMonkeyIcon(Clone), EngineerMonkeyicon, CoinIcon, Sheriff1Portrait; not "IconBg" and the like.
+        if (bare.EndsWith("Icon", StringComparison.OrdinalIgnoreCase) || bare.EndsWith("Portrait", StringComparison.OrdinalIgnoreCase))
+        {
+            return UiRole.Icon;
+        }
+
         return !ContainsAny(name, s_keep) && ContainsAny(name, s_panel) ? UiRole.Panel : UiRole.Keep;
+    }
+
+    private static bool EqualsAny(string name, string[] names)
+    {
+        foreach (var candidate in names)
+        {
+            if (name.Equals(candidate, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool ContainsAny(string name, string[] parts)

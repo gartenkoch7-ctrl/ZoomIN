@@ -9,9 +9,10 @@ namespace ZoomIN.Mods.Btd6;
 /// <summary>
 /// Menus and popups: panel backgrounds (the light blue and brown boards) get darker with their hue
 /// kept, grey and dull texts turn pure white (see <see cref="TextColours"/>); blue buttons, the
-/// class boards of the tower list and the blue upgrade tiles turn nearly black; rays and patterns
-/// of the upgrade view are switched off.
-/// Other buttons and icons stay original, so they still stand out.
+/// class boards of the tower list and the blue upgrade tiles turn nearly black; rays, patterns
+/// and other decoration (glitter, sparkles, pulsing glows) are switched off; green, red and yellow
+/// buttons get darker with their hue kept; icons get a thin light outline (<see cref="IconOutliner"/>).
+/// Other buttons stay original, so they still stand out.
 /// Popups appear at any time, so the UI is looked at a few times a second; each graphic is
 /// changed once and changed again only if the game sets a new colour.
 /// </summary>
@@ -31,6 +32,7 @@ internal sealed class PanelDarkener
     private readonly Dictionary<IntPtr, UiRole> _roles = new();
     private readonly EffectHider _effects = new();
     private readonly DrivenColours _driven = new();
+    private readonly IconOutliner _icons = new();
     private readonly List<IntPtr> _dead = new();
     private bool _on;
     private int _frames;
@@ -58,9 +60,16 @@ internal sealed class PanelDarkener
 
         var hidden = _effects.Count;
         var driven = _driven.Count;
+        var icons = _icons.Count;
         foreach (var img in UnityEngine.Object.FindObjectsOfType<Image>())
         {
             var role = RoleOf(img.sprite);
+            if (role != UiRole.Icon)
+            {
+                // The game swapped an icon for another kind of sprite: no outline on that.
+                _icons.Remove(img);
+            }
+
             if (role == UiRole.Hide)
             {
                 _driven.Release(img);
@@ -69,6 +78,11 @@ internal sealed class PanelDarkener
             else if (role == UiRole.Keep)
             {
                 Release(img);
+            }
+            else if (role == UiRole.Icon)
+            {
+                Release(img);
+                _icons.Add(img);
             }
             else if (_driven.Contains(img))
             {
@@ -90,9 +104,9 @@ internal sealed class PanelDarkener
         }
 
         // Once per new screen, not per frame: tells from the log what the mod found there.
-        if (_effects.Count > hidden || _driven.Count > driven)
+        if (_effects.Count > hidden || _driven.Count > driven || _icons.Count > icons)
         {
-            _log.Msg($"UI: {_effects.Count} effect(s) hidden, {_driven.Count} animated graphic(s) darkened");
+            _log.Msg($"UI: {_effects.Count} effect(s) hidden, {_driven.Count} animated graphic(s) darkened, {_icons.Count} icon(s) outlined");
         }
 
         if (++_scans % PruneScans == 0)
@@ -111,8 +125,9 @@ internal sealed class PanelDarkener
             }
         }
 
-        _log.Msg($"Panels restored: {_changed.Count}, animated {_driven.Count}, effects shown again: {_effects.Count}");
+        _log.Msg($"Panels restored: {_changed.Count}, animated {_driven.Count}, effects shown again: {_effects.Count}, outlines removed: {_icons.Count}");
         _changed.Clear();
+        _icons.RemoveAll();
         _driven.RestoreAll();
         _effects.ShowAll();
     }
@@ -206,6 +221,7 @@ internal sealed class PanelDarkener
 
         _driven.Prune();
         _effects.Prune();
+        _icons.Prune();
     }
 
     private static Color Changed(Color c, UiRole role)

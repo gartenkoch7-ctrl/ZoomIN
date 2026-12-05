@@ -182,8 +182,22 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
   (`TowerUpgradesUI`), aber auch Strahlen im Hauptmenü. Auswahlrahmen (`…GlowOutline…`) bleiben.
   Beim Ausschalten schaltet der Mod sie wieder ein (auch eins, das das Spiel inzwischen selbst
   ausgeschaltet hätte – bei reiner Deko hingenommen).
-- Rollen nach Namen in `PanelNames.RoleOf` (`UiRole`: `Keep`, `Panel`, `Black`, `Hide`); Schwarz
-  und Ausblenden gehen vor den Ausschlüssen für Knöpfe/Effekte.
+- Außerdem ausgeblendet, nur bei **ganzem** Namen (ohne „(Clone)“): `GlowyStar` (Glitzersterne,
+  ~80 je Bildschirm), `SparkleUI`, `GlowUi` (cyanfarbener Schein), `SmallSquareGlow` (pulsierender
+  Schein, Alpha 0,02–0,55). `SmallSquareGlowOutline` (Auswahl) bleibt.
+- **Signalknöpfe** `GreenBtn…`, `RedBtn…`, `YellowBtn…`, `OrangeBtn…`: Rolle `Panel` (dunkler, Farbton
+  bleibt), damit die weiße Schrift darauf lesbar ist.
+- **Icons** (Name endet auf `Icon` oder `Portrait`, z. B. `DartMonkeyIcon(Clone)`, `CoinIcon`,
+  `Sheriff1Portrait`): Farbe bleibt, `IconOutliner` hängt eine `UnityEngine.UI.Outline` an (weiß,
+  Alpha 0,85, Abstand 1,5). Ihr eigener Rand ist dunkel und verschwand auf den schwarzen Kacheln.
+  Icons mit eigenem `Shadow`/`Outline` des Spiels bleiben unberührt; beim Ausschalten oder wenn das
+  Spiel das Sprite tauscht, wird die Komponente zerstört. Im Spiel (Affenaue) ≈ 75 Icons.
+- Rollen nach Namen in `PanelNames.RoleOf` (`UiRole`: `Keep`, `Panel`, `Black`, `Hide`, `Icon`);
+  Reihenfolge: Schwarz, Ausblenden, Signalknopf, Icon, dann Panel/Keep.
+- Ab 2026-12-05 bekommt BTD6 keinen ZoomIN-Filter mehr, sobald die Anpassung installiert ist – auch
+  wenn sie an ZoomIN vorbei kopiert wurde und ZoomIN neu startet (`GameInstallCheck`). „Installiert“
+  heißt: ZoomINs `UserData/ZoomIN/install.json` liegt im Spielordner. Ein von Hand kopierter Mod
+  hat sie nicht – einmal über die Seite „Spiele“ installieren.
 
 ### Strecke
 - Pfade aus `InGame.instance.bridge.Simulation.map.mapModel.paths[].points[].point` (`SMath.Vector3`,
