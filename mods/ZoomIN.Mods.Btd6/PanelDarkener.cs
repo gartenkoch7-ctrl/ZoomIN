@@ -8,7 +8,9 @@ namespace ZoomIN.Mods.Btd6;
 
 /// <summary>
 /// Menus and popups: panel backgrounds (the light blue and brown boards) get darker with their hue
-/// kept, dark texts on them turn light; buttons and icons stay original, so they still stand out.
+/// kept, dark texts on them turn light; blue buttons, the class boards of the tower list and the
+/// blue upgrade tiles turn nearly black; rays and patterns of the upgrade view are switched off.
+/// Other buttons and icons stay original, so they still stand out.
 /// Popups appear at any time, so the UI is looked at a few times a second; each graphic is
 /// changed once and changed again only if the game sets a new colour.
 /// </summary>
@@ -19,11 +21,15 @@ internal sealed class PanelDarkener
     private const int ScanFrames = 10;
     private const int PruneScans = 30;
     private const float PanelFactor = 0.38f;
+
+    // Not fully black: the edges of the button and board sprites stay faintly visible.
+    private const float BlackFactor = 0.1f;
     private const float DarkTextLuma = 0.45f;
 
     private readonly MelonLogger.Instance _log;
     private readonly Dictionary<IntPtr, Entry> _changed = new();
-    private readonly Dictionary<IntPtr, bool> _panelSprites = new();
+    private readonly Dictionary<IntPtr, UiRole> _roles = new();
+    private readonly Dictionary<IntPtr, Image> _hidden = new();
     private readonly List<IntPtr> _dead = new();
     private bool _on;
     private int _frames;
@@ -51,9 +57,18 @@ internal sealed class PanelDarkener
 
         foreach (var img in UnityEngine.Object.FindObjectsOfType<Image>())
         {
-            if (IsPanel(img.sprite))
+            var role = RoleOf(img.sprite);
+            if (role == UiRole.Hide)
             {
-                Apply(img, Darker(img.color));
+                Hide(img);
+            }
+            else if (role != UiRole.Keep)
+            {
+                Apply(img, Changed(img.color, role), role);
+            }
+            else
+            {
+                Release(img);
             }
         }
 
@@ -62,7 +77,7 @@ internal sealed class PanelDarkener
             var c = text.color;
             if (Luma(c) < DarkTextLuma)
             {
-                Apply(text, new Color(0.92f, 0.94f, 0.97f, c.a));
+                Apply(text, new Color(0.92f, 0.94f, 0.97f, c.a), UiRole.Keep);
             }
         }
 
@@ -82,42 +97,95 @@ internal sealed class PanelDarkener
             }
         }
 
-        _log.Msg($"Panels restored: {_changed.Count}");
+        foreach (var img in _hidden.Values)
+        {
+            if (img != null)
+            {
+                img.enabled = true;
+            }
+        }
+
+        _log.Msg($"Panels restored: {_changed.Count}, effects shown again: {_hidden.Count}");
         _changed.Clear();
+        _hidden.Clear();
     }
 
-    private void Apply(Graphic graphic, Color applied)
+    // The game swapped the sprite for one the mod leaves alone (a blue tile turned green after a
+    // purchase, a toggle button changed colour): give the game its colour back, so the new
+    // sprite is not drawn nearly black.
+    private void Release(Image img)
+    {
+        if (_changed.TryGetValue(img.Pointer, out var entry))
+        {
+            if (img.color == entry.Applied)
+            {
+                img.color = entry.Original;
+            }
+
+            _changed.Remove(img.Pointer);
+        }
+
+        // Likewise a switched-off effect whose image now shows something else.
+        if (_hidden.Remove(img.Pointer))
+        {
+            img.enabled = true;
+        }
+    }
+
+    // Switched off rather than made transparent: the game animates the colour of some of them
+    // (glittering stars), which would undo a colour every frame.
+    private void Hide(Image img)
+    {
+        if (img.enabled)
+        {
+            img.enabled = false;
+            _hidden[img.Pointer] = img;
+        }
+    }
+
+    private void Apply(Graphic graphic, Color applied, UiRole role)
     {
         var current = graphic.color;
+        var original = current;
         if (_changed.TryGetValue(graphic.Pointer, out var entry))
         {
             if (current == entry.Applied)
             {
-                return;
-            }
+                if (entry.Role == role)
+                {
+                    return;
+                }
 
-            // The game set a colour of its own (hover, state change): that is the new original.
-            applied = graphic is Image ? Darker(current) : applied;
+                // Same graphic, new sprite of another kind (a panel became a blue button): the
+                // colour is still ours, so start again from the game's colour.
+                original = entry.Original;
+                applied = role != UiRole.Keep ? Changed(original, role) : applied;
+            }
+            else
+            {
+                // The game set a colour of its own (hover, state change): that is the new original.
+                applied = role != UiRole.Keep ? Changed(current, role) : applied;
+            }
         }
 
-        _changed[graphic.Pointer] = new Entry(graphic, current, applied);
+        _changed[graphic.Pointer] = new Entry(graphic, original, applied, role);
         graphic.color = applied;
     }
 
-    private bool IsPanel(Sprite sprite)
+    private UiRole RoleOf(Sprite sprite)
     {
         if (sprite == null)
         {
-            return false;
+            return UiRole.Keep;
         }
 
-        if (!_panelSprites.TryGetValue(sprite.Pointer, out var panel))
+        if (!_roles.TryGetValue(sprite.Pointer, out var role))
         {
-            panel = PanelNames.IsPanel(sprite.name);
-            _panelSprites[sprite.Pointer] = panel;
+            role = PanelNames.RoleOf(sprite.name);
+            _roles[sprite.Pointer] = role;
         }
 
-        return panel;
+        return role;
     }
 
     private void Prune()
@@ -125,7 +193,7 @@ internal sealed class PanelDarkener
         // The verdict cache is keyed by native pointers; once a sprite is unloaded (scene change)
         // its address may be reused by another sprite, e.g. a button. Rebuilding it now and then
         // costs one name lookup per sprite.
-        _panelSprites.Clear();
+        _roles.Clear();
         _dead.Clear();
         foreach (var pair in _changed)
         {
@@ -139,11 +207,29 @@ internal sealed class PanelDarkener
         {
             _changed.Remove(key);
         }
+
+        _dead.Clear();
+        foreach (var pair in _hidden)
+        {
+            if (pair.Value == null)
+            {
+                _dead.Add(pair.Key);
+            }
+        }
+
+        foreach (var key in _dead)
+        {
+            _hidden.Remove(key);
+        }
     }
 
-    private static Color Darker(Color c) => new(c.r * PanelFactor, c.g * PanelFactor, c.b * PanelFactor, c.a);
+    private static Color Changed(Color c, UiRole role)
+    {
+        var factor = role == UiRole.Black ? BlackFactor : PanelFactor;
+        return new Color(c.r * factor, c.g * factor, c.b * factor, c.a);
+    }
 
     private static float Luma(Color c) => (0.2126f * c.r) + (0.7152f * c.g) + (0.0722f * c.b);
 
-    private readonly record struct Entry(Graphic Graphic, Color Original, Color Applied);
+    private readonly record struct Entry(Graphic Graphic, Color Original, Color Applied, UiRole Role);
 }

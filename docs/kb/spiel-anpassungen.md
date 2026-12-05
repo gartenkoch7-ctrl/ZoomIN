@@ -150,6 +150,19 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
   hell (0,92 / 0,94 / 0,97). Weiße Schrift bleibt weiß und steht jetzt auf dunklem Grund.
 - Setzt das Spiel eine Farbe neu, wendet der Mod sie erneut an; beim Ausschalten setzt er nur
   zurück, was noch seine Farbe trägt.
+- **Fast schwarz (× 0,1, Wunsch des Nutzers 2026-12-05):** blaue Knöpfe (`BlueBtn`,
+  `BlueBtnSquare`, `BlueBtnCircleSmall`, `BlueBtnLong` – weiße Schrift auf Hellblau war schlecht
+  lesbar), die Klassen-Felder hinter den Affen in der Turmliste (`TowerContainerPrimary/Military/
+  Magic/Support/Hero`, ab Werk weiß/grün/lila/gold) und die blauen Kacheln der Upgrade-Ansicht
+  (`UpgradeContainerBlue`). Die Icons darauf bleiben original und heben sich sauber ab.
+  Gesperrte Felder tragen das Material `GrayscaleUI` – Farbe × 0,1 wirkt dort gleich.
+- **Ausgeblendet in der Upgrade-Ansicht** (`TowerUpgradesUI`, Komponente `enabled = false`, nicht
+  Alpha, weil das Spiel die Farbe der Sterne animiert): `GodRay`, `GodRaySmallUi`,
+  `paragonpattern01/02`, `GlowSkillStarParagon(Text)`. Auswahlrahmen (`…GlowOutline…`) bleiben.
+  Beim Ausschalten schaltet der Mod sie wieder ein (auch eins, das das Spiel inzwischen selbst
+  ausgeschaltet hätte – bei reiner Deko hingenommen).
+- Rollen nach Namen in `PanelNames.RoleOf` (`UiRole`: `Keep`, `Panel`, `Black`, `Hide`); Schwarz
+  und Ausblenden gehen vor den Ausschlüssen für Knöpfe/Effekte.
 
 ### Strecke
 - Pfade aus `InGame.instance.bridge.Simulation.map.mapModel.paths[].points[].point` (`SMath.Vector3`,
