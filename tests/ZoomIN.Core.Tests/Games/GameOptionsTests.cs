@@ -64,5 +64,26 @@ public sealed class GameOptionsTests
         Assert.True(config.Panels);
         Assert.True(config.Outline);
         Assert.True(config.Track);
+        Assert.Equal(1, config.CursorScale);
+    }
+
+    [Theory]
+    [InlineData(double.NaN, 1)]
+    [InlineData(double.NegativeInfinity, 1)]
+    [InlineData(0.5, 1)]
+    [InlineData(9, 4)]
+    [InlineData(2.25, 2.25)]
+    public void Normalized_PutsThePointerSizeIntoRange(double scale, double expected)
+    {
+        var games = new GameOptions { Btd6 = new GameAdaptationOptions { CursorScale = scale } }.Normalized();
+
+        Assert.Equal(expected, games.Btd6.CursorScale);
+        Assert.Equal(expected, GameModConfig.From(new GameAdaptationOptions { CursorScale = scale }).CursorScale);
+    }
+
+    [Fact]
+    public void PointerSize_IsTheGamesOwnFromTheFactory()
+    {
+        Assert.Equal(1, new AppSettings().Games.Btd6.CursorScale);
     }
 }

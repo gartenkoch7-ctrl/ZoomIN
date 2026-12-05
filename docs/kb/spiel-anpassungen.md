@@ -103,9 +103,12 @@ Reine Entscheidung in `Core/Games/ModRemovalPlan` (getestet), in dieser Reihenfo
 ### Live-Konfiguration
 `UserData\ZoomIN\btd6.json`, atomar geschrieben (Temp-Datei + Verschieben), nach der Installation
 und bei jedem Umschalten auf der Seite „Spiele“:
-`{ "Version": 1, "Enabled": true, "MapDarkness": 0.42, "Panels": true, "Outline": true, "Track": true }`.
+`{ "Version": 1, "Enabled": true, "MapDarkness": 0.42, "Panels": true, "Outline": true, "Track": true, "CursorScale": 1 }`.
 Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
-`Games.Btd6 { Enabled, MapDarkness, Installed }` (für alle Profile gleich, ab Werk an, 0,42).
+`Games.Btd6 { Enabled, MapDarkness, CursorScale, Installed }` (für alle Profile gleich, ab Werk an, 0,42, 1).
+- `CursorScale`: Zeigergröße im Spiel, 1–4 (ZoomIN und Mod begrenzen gleich, ungültig → 1). 1 = Zeiger
+  des Spiels; darüber zeichnet der Mod einen eigenen (siehe „Großer Zeiger“). Neues Feld ohne
+  Versionssprung: ein älterer Mod ignoriert es, ein neuer Mod nimmt ohne Feld 1.
 - `MapDarkness` ist trotz des Namens (Vertrag mit dem Mod) ein **Helligkeitsfaktor** der Karte:
   1 = original, kleiner = dunkler, 0,15–1 (ZoomIN und Mod begrenzen gleich), ab Werk 0,42.
 - `Panels` (Menüs dunkel), `Outline` (heller Rand an Bloons) und `Track` (helles Band entlang der
@@ -119,6 +122,10 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
   Schalter „Aktiv“, Kurzbeschreibung. Unerwartete Fehler der Knöpfe werden geloggt (1803) und als
   „hat nicht geklappt“ angezeigt. Scheitert das Öffnen der Seite selbst: Log 1804 und ein Hinweis
   oben auf der Seite; ein unlesbares Symbol lässt still den Glyph stehen.
+- Regler „Zeigergröße im Spiel“ (1–4 ×, Schritt 0,25, wie „Zeigergröße ohne Zoom“ auf der Seite
+  „Zeiger“), nur sichtbar, wenn die Anpassung installiert ist, bedienbar wie „Aktiv“. Jede Änderung
+  wird gespeichert, geloggt (1807) und sofort in die Live-Konfiguration geschrieben (Nutzerwunsch
+  2026-12-05: großer Zeiger, auch über den Knöpfen im Spiel).
 - Telemetrie: App 1800–1819, Platform 2980–2999, Abläufe `zoomin.games.*` – siehe
   [telemetrie.md](telemetrie.md). Keine Pfade in Logs (enthalten den Benutzernamen).
 
@@ -126,13 +133,30 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 
 ### Aufbau
 - `Btd6Mod`: liest die Live-Konfiguration (`ConfigWatcher`, Änderungszeit alle 60 Bilder) und ruft
-  vier Teile auf. Wirft ein Teil eine Ausnahme, setzt der Mod dessen Änderungen zurück und schaltet nur diesen Teil ab (Log
+  fünf Teile auf. Wirft ein Teil eine Ausnahme, setzt der Mod dessen Änderungen zurück und schaltet nur diesen Teil ab (Log
   „… switched off“), das Spiel läuft weiter.
 - `MapDarkener`: Karte und Kulisse des Hauptmenüs dunkler, Farbton bleibt.
 - `PanelDarkener` + `PanelNames`: Menü-Panels dunkel, dunkle Schrift hell.
 - `BloonOutline`: heller Rand hinter jedem Bloon.
 - `TrackOutline` + `TrackField`: Band entlang der Bloon-Strecke (gelber Rand, dunkle Kontur, leicht
   helle Füllung), als Distanzfeld-Textur.
+- `CursorOverlay` + `ArrowShape`: großer Zeiger (siehe unten).
+
+### Großer Zeiger
+- Das Spiel setzt seinen Zeiger selbst (`Cursor.SetCursor`, Hardware-Zeiger) und hat eigene
+  Zeigergrößen in seinen Einstellungen (Namen `standardCursorToggle`, `largeCursorToggle`,
+  `xLargeCursorToggle` in `Assembly-CSharp`, eigene Beobachtung BTD6 58.1). Der Mod ersetzt den
+  Zeiger nicht, sondern blendet ihn aus (`Cursor.visible = false`, jedes Bild, weil das Spiel ihn
+  wieder einschalten kann) und zeichnet darüber einen eigenen.
+- Eigener Zeiger: weißer Pfeil mit schwarzem Rand, 256×256-Textur mit Mipmaps (trilinear; der Pfeil wird bis 9× verkleinert) aus einem vorzeichenbehafteten
+  Abstand zum Umriss (`ArrowShape`, glatt in jeder Größe), `RawImage` ohne Raycast (nimmt keine
+  Klicks) auf einem eigenen `ScreenSpaceOverlay`-Canvas mit `sortingOrder` 32767 → über Karte,
+  Knöpfen und Popups. `DontDestroyOnLoad`, Textur `HideAndDontSave` (Szenenwechsel).
+- Größe: 22 Einheiten × Faktor × Bildschirmhöhe / 1080 Pixel; bei 1× wäre das etwa ein normaler
+  Windows-Pfeil auf 1080p. Spitze = Pivot, Position = `Input.mousePosition` (Legacy-Input ist im
+  Spiel aktiv: `UnityEngine.InputLegacyModule` steht in `ScriptingAssemblies.json`).
+- Maus außerhalb des Spielfensters: eigener Zeiger aus, `Cursor.visible = true`. Zeigergröße 1 oder
+  Anpassung aus: nichts ausgeblendet, das Spiel zeigt seinen Zeiger.
 
 ### Wie die Karten gebaut sind
 - Wurzelobjekt `Map` (im Spiel) bzw. `MainMenuWorld` (Hauptmenü). Alles darunter ist Kulisse;

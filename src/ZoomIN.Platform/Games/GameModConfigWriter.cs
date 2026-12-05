@@ -28,8 +28,8 @@ public sealed class GameModConfigWriter : IGameModConfigWriter
         try
         {
             new ModFileOperations(folder).WriteAtomically(ModFolderLayout.ConfigFile(game), JsonSerializer.Serialize(config, GamesJsonContext.Default.GameModConfig));
-            activity?.SetTag("zoomin.games.enabled", config.Enabled);
-            _log.ConfigWritten(game.Id, config.Enabled, config.MapDarkness);
+            activity?.SetTag("zoomin.games.enabled", config.Enabled)?.SetTag("zoomin.games.cursor_scale", config.CursorScale);
+            _log.ConfigWritten(game.Id, config.Enabled, config.MapDarkness, config.CursorScale);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

@@ -39,8 +39,8 @@ internal static partial class GamesLog
     [LoggerMessage(EventId = 2989, Level = LogLevel.Information, Message = "MelonLoader {Version} ready ({Source})")]
     public static partial void LoaderReady(this ILogger logger, string version, string source);
 
-    [LoggerMessage(EventId = 2990, Level = LogLevel.Debug, Message = "Game {Game}: live config written (enabled {Enabled}, map darkness {MapDarkness})")]
-    public static partial void ConfigWritten(this ILogger logger, string game, bool enabled, double mapDarkness);
+    [LoggerMessage(EventId = 2990, Level = LogLevel.Debug, Message = "Game {Game}: live config written (enabled {Enabled}, map darkness {MapDarkness}, cursor scale {CursorScale})")]
+    public static partial void ConfigWritten(this ILogger logger, string game, bool enabled, double mapDarkness, double cursorScale);
 
     [LoggerMessage(EventId = 2991, Level = LogLevel.Warning, Message = "Game {Game}: live config not written ({Reason})")]
     public static partial void ConfigNotWritten(this ILogger logger, string game, string reason);

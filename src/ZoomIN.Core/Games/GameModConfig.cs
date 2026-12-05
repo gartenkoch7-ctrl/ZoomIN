@@ -23,10 +23,13 @@ public sealed record GameModConfig
     /// <summary>Light band along the bloon track; always on for now.</summary>
     public bool Track { get; set; } = true;
 
+    /// <summary>Pointer size in the game, 1–4; 1 leaves the game's own pointer. Older mods ignore it.</summary>
+    public double CursorScale { get; set; } = GameAdaptationOptions.DefaultCursorScale;
+
     public static GameModConfig From(GameAdaptationOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
         var normalized = options.Normalized();
-        return new() { Enabled = normalized.Enabled, MapDarkness = normalized.MapDarkness };
+        return new() { Enabled = normalized.Enabled, MapDarkness = normalized.MapDarkness, CursorScale = normalized.CursorScale };
     }
 }

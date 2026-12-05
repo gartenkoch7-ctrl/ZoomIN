@@ -26,4 +26,7 @@ internal static partial class AppGamesLog
 
     [LoggerMessage(EventId = 1806, Level = LogLevel.Warning, Message = "Game {Game}: install state not checked at start: {Reason}")]
     public static partial void InstallCheckFailed(this ILogger logger, string game, string reason);
+
+    [LoggerMessage(EventId = 1807, Level = LogLevel.Information, Message = "Game {Game}: pointer size in the game set to {Scale}")]
+    public static partial void CursorScaleChanged(this ILogger logger, string game, double scale);
 }

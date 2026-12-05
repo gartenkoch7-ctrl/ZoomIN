@@ -19,6 +19,7 @@
     <Reference Include="$(BTD6Dir)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll" Private="false" />
     <Reference Include="$(BTD6Dir)\MelonLoader\Il2CppAssemblies\UnityEngine.UI.dll" Private="false" />
     <Reference Include="$(BTD6Dir)\MelonLoader\Il2CppAssemblies\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(BTD6Dir)\MelonLoader\Il2CppAssemblies\UnityEngine.InputLegacyModule.dll" Private="false" />
     <Reference Include="$(BTD6Dir)\MelonLoader\Il2CppAssemblies\UnityEngine.ScreenCaptureModule.dll" Private="false" />
     <Reference Include="$(BTD6Dir)\MelonLoader\Il2CppAssemblies\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(BTD6Dir)\MelonLoader\Il2CppAssemblies\Assembly-CSharp.dll" Private="false" />

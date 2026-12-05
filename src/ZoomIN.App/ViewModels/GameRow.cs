@@ -9,16 +9,27 @@ namespace ZoomIN.App.ViewModels;
 public sealed partial class GameRow : ObservableObject
 {
     private readonly Action<GameRow, bool> _enabledChanged;
+    private readonly Action<GameRow, double> _cursorScaleChanged;
     private readonly bool _ready;
 
-    public GameRow(GameInfo game, string? folder, bool modAvailable, GameModStatus status, bool enabled, Action<GameRow, bool> enabledChanged)
+    public GameRow(
+        GameInfo game,
+        string? folder,
+        bool modAvailable,
+        GameModStatus status,
+        GameAdaptationOptions options,
+        Action<GameRow, bool> enabledChanged,
+        Action<GameRow, double> cursorScaleChanged)
     {
+        ArgumentNullException.ThrowIfNull(options);
         Game = game;
         Folder = folder;
         ModAvailable = modAvailable;
         Status = status;
-        Enabled = enabled;
+        Enabled = options.Enabled;
+        CursorScale = options.Normalized().CursorScale;
         _enabledChanged = enabledChanged;
+        _cursorScaleChanged = cursorScaleChanged;
         _ready = true;
     }
 
@@ -46,6 +57,10 @@ public sealed partial class GameRow : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText))]
     public partial bool Enabled { get; set; }
+
+    /// <summary>Pointer size in the game, 1–4 (1 = the game's own pointer); acts live like <see cref="Enabled"/>.</summary>
+    [ObservableProperty]
+    public partial double CursorScale { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanInstall), nameof(CanUninstall), nameof(CanToggle), nameof(CanUpdate))]
@@ -99,6 +114,14 @@ public sealed partial class GameRow : ObservableObject
         if (_ready)
         {
             _enabledChanged(this, value);
+        }
+    }
+
+    partial void OnCursorScaleChanged(double value)
+    {
+        if (_ready)
+        {
+            _cursorScaleChanged(this, value);
         }
     }
 }

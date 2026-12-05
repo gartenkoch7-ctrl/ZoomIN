@@ -17,6 +17,11 @@ internal sealed record ModConfig
     /// <summary>Brightness factor for the map, 0.15–1 (1 = original).</summary>
     public float MapDarkness { get; init; } = 0.42f;
 
+    /// <summary>Pointer size, 1–4 (1 = the game's own pointer); missing in configs of older ZoomIN versions.</summary>
+    public float CursorScale { get; init; } = 1f;
+
+    public float CursorFactor => float.IsFinite(CursorScale) ? Math.Clamp(CursorScale, 1f, 4f) : 1f;
+
     public bool Panels { get; init; } = true;
 
     public bool Outline { get; init; } = true;

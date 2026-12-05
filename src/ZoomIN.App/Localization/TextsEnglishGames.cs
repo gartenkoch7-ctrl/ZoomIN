@@ -17,6 +17,8 @@ internal static class TextsEnglishGames
         ["Games.Uninstall"] = "Uninstall",
         ["Games.Update"] = "Update",
         ["Games.Active"] = "Active",
+        ["Games.Cursor"] = "Pointer size in the game",
+        ["Games.Cursor.Desc"] = "From 1.25 × the game shows a large white arrow with a black rim, over buttons and menus too. 1 × keeps the game's own pointer.",
         ["Games.ModMissing"] = "This ZoomIN version does not contain the adaptation for {0}. It is only built on a PC with the game installed.",
         ["Games.Busy.Install"] = "Installing …",
         ["Games.Busy.Uninstall"] = "Removing …",
@@ -34,7 +36,7 @@ internal static class TextsEnglishGames
         ["Games.Result.Uninstall.AccessDenied"] = "ZoomIN may not delete anything in the game folder. The adaptation is still fully or partly installed.",
         ["Games.Result.Uninstall.Failed"] = "Removing did not work. Please try again; the log has the details.",
         ["Games.Result.Unexpected"] = "That did not work. The log has the details.",
-        ["Games.Result.SwitchNotWritten"] = "The setting is saved, but it could not be written to the game folder. Please switch \"Active\" once more in a moment.",
+        ["Games.Result.SwitchNotWritten"] = "The setting is saved, but it could not be written to the game folder. Please change it once more in a moment.",
         ["Games.PageFailed"] = "The games could not be loaded. The log has the details.",
         ["Games.Warn.Title"] = "Install the adaptation for {0}?",
         ["Games.Warn.Text"] = "Please read these notes before installing:\n\n"

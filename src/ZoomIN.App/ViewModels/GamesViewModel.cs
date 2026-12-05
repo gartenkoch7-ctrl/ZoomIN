@@ -31,7 +31,7 @@ public sealed class GamesViewModel
         Games = GameCatalog.All.Select(game =>
         {
             var folder = locator.FindFolder(game);
-            return new GameRow(game, folder, installer.IsModAvailable(game), installer.Status(game, folder), settings.For(game).Enabled, OnEnabledChanged);
+            return new GameRow(game, folder, installer.IsModAvailable(game), installer.Status(game, folder), settings.For(game), OnEnabledChanged, OnCursorScaleChanged);
         }).ToList();
 
         foreach (var row in Games)
@@ -144,6 +144,19 @@ public sealed class GamesViewModel
     {
         _settings.Update(row.Game, options => options with { Enabled = enabled });
         _log.Switched(row.Game.Id, enabled);
+        WriteLive(row);
+    }
+
+    private void OnCursorScaleChanged(GameRow row, double scale)
+    {
+        _settings.Update(row.Game, options => (options with { CursorScale = scale }).Normalized());
+        var saved = _settings.For(row.Game).CursorScale;
+        _log.CursorScaleChanged(row.Game.Id, saved);
+        WriteLive(row);
+    }
+
+    private void WriteLive(GameRow row)
+    {
         if (row.IsInstalled && row.Folder is { } folder)
         {
             // Saved anyway; the mod keeps the old state until a later write succeeds.

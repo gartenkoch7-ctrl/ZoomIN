@@ -17,6 +17,8 @@ internal static class TextsGermanGames
         ["Games.Uninstall"] = "Deinstallieren",
         ["Games.Update"] = "Aktualisieren",
         ["Games.Active"] = "Aktiv",
+        ["Games.Cursor"] = "Zeigergröße im Spiel",
+        ["Games.Cursor.Desc"] = "Ab 1,25 × zeigt das Spiel einen großen weißen Pfeil mit schwarzem Rand, auch über Knöpfen und Menüs. 1 × lässt den Zeiger des Spiels.",
         ["Games.ModMissing"] = "Diese ZoomIN-Version enthält die Anpassung für {0} nicht. Sie wird nur auf einem Rechner mit installiertem Spiel gebaut.",
         ["Games.Busy.Install"] = "Wird installiert …",
         ["Games.Busy.Uninstall"] = "Wird entfernt …",
@@ -34,7 +36,7 @@ internal static class TextsGermanGames
         ["Games.Result.Uninstall.AccessDenied"] = "ZoomIN darf im Spielordner nichts löschen. Die Anpassung ist noch ganz oder teilweise installiert.",
         ["Games.Result.Uninstall.Failed"] = "Das Entfernen hat nicht geklappt. Bitte versuchen Sie es noch einmal; Details stehen im Protokoll.",
         ["Games.Result.Unexpected"] = "Das hat nicht geklappt. Details stehen im Protokoll.",
-        ["Games.Result.SwitchNotWritten"] = "Die Einstellung ist gespeichert, konnte aber nicht in den Spielordner geschrieben werden. Bitte schalten Sie „Aktiv“ gleich noch einmal um.",
+        ["Games.Result.SwitchNotWritten"] = "Die Einstellung ist gespeichert, konnte aber nicht in den Spielordner geschrieben werden. Bitte ändern Sie sie gleich noch einmal.",
         ["Games.PageFailed"] = "Die Spiele konnten nicht geladen werden. Details stehen im Protokoll.",
         ["Games.Warn.Title"] = "Anpassung für {0} installieren?",
         ["Games.Warn.Text"] = "Bitte lesen Sie vor der Installation diese Hinweise:\n\n"

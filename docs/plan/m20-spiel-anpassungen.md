@@ -88,6 +88,24 @@ Auf `spike/m20-btd6-mod` umgesetzt (noch nicht nach Spuren aufgeteilt, da Spike 
 ## Detailplan
 Folgt nach dem Spike (AGENTS.md §13), vorher keine Umsetzung.
 
+### S6 – Eigene Zeigergröße in BTD6 (Nutzerwunsch 2026-12-05)
+Branch `feat/m20-btd6-cursor-size` von `feat/m20-btd6-game-filter`. Entscheidungen (Nutzer):
+Schieberegler 1–4× (1 = Zeiger des Spiels), weißer Pfeil mit schwarzem Rand, liegt überall im
+Spiel oben (Karte, Knöpfe, Popups). Ein Paket, Stufe 3 (IL2CPP-Interop, Overlay im Spiel),
+steuernde Sitzung selbst (Opus `high`).
+
+| Datei | neu/ändern | Was genau | Tests | ca. Zeilen |
+|---|---|---|---|---|
+| `Core/Games/GameAdaptationOptions.cs` | ändern | `CursorScale` (1, Min 1, Max 4), in `Normalized()` begrenzen | `GameOptionsTests` | +15 |
+| `Core/Games/GameModConfig.cs` | ändern | `CursorScale` (Vertrag, Version bleibt 1), `From` übernimmt | `GameOptionsTests` | +5 |
+| `Platform/Games/GameModConfigWriter.cs`, `GamesLog.cs` | ändern | 2990 mit Zeigergröße, Tag `zoomin.games.cursor_scale` | `GameModConfigWriterTests` | +3 |
+| `App/ViewModels/GameRow.cs`, `GamesViewModel.cs` | ändern | `CursorScale` wie `Enabled` (Rückruf), speichern + schreiben | Build | +25 |
+| `App/Games/AppGamesLog.cs` | ändern | 1807 `CursorScaleChanged` | – | +3 |
+| `App/Views/Pages/GamesPage.xaml`, Texte DE/EN | ändern | Zeile 4: `ValueSlider` 1–4, Schritt 0,25, wie `PointerPage` | – | +15 |
+| `mods/ZoomIN.Mods.Btd6/ModConfig.cs`, `Btd6Mod.cs` | ändern | `CursorScale`, Teil `cursor` | Spiel | +8 |
+| `mods/ZoomIN.Mods.Btd6/CursorOverlay.cs`, `ArrowShape.cs` | neu | Overlay-Canvas (sortingOrder max), RawImage ohne Raycast, `Cursor.visible = false` je Bild, Pfeiltextur aus Distanzfeld | Spiel (`screen`) | 150 |
+| KB `spiel-anpassungen.md`, `telemetrie.md` | ändern | Vertrag, Mod-Teil, Ids | – | +15 |
+
 ## Offene Fragen / Risiken
 - Konto-Markierung durch Ninja Kiwi (siehe ADR-0034).
 - Spiel-Updates brechen Mod/Loader → Versionsprüfung und „wirkt nicht“-Anzeige.

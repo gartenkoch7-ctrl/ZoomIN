@@ -12,10 +12,13 @@ namespace ZoomIN.Mods.Btd6;
 /// dark map with its hue kept, dark panels with light text, a light rim around bloons, a light band along the track. Changes
 /// colours only and gives no advantage in the game. Leaves the game's own "modded client" popup
 /// alone. A failing part switches itself off; the game keeps running.
+/// If set in ZoomIN, a larger pointer on top of everything (no advantage either).
 /// </summary>
 public sealed class Btd6Mod : MelonMod
 {
     private ConfigWatcher _config;
+    private CursorOverlay _cursor;
+    private bool _cursorFailed;
     private MapDarkener _map;
     private PanelDarkener _panels;
     private BloonOutline _outline;
@@ -28,6 +31,7 @@ public sealed class Btd6Mod : MelonMod
     public override void OnInitializeMelon()
     {
         _config = new ConfigWatcher();
+        _cursor = new CursorOverlay(LoggerInstance);
         _map = new MapDarkener(LoggerInstance);
         _panels = new PanelDarkener(LoggerInstance);
         _outline = new BloonOutline(LoggerInstance);
@@ -43,6 +47,7 @@ public sealed class Btd6Mod : MelonMod
         }
 
         var config = _config.Current;
+        _cursorFailed = _cursorFailed || !Safely("cursor", () => _cursor.Update(config), () => _cursor.Hide());
         _mapFailed = _mapFailed || !Safely("map", () => _map.Update(config), () => _map.Restore());
         _panelsFailed = _panelsFailed || !Safely("panels", () => _panels.Update(config), () => _panels.Restore());
         _outlineFailed = _outlineFailed || !Safely("outline", () => _outline.Update(config), () => _outline.Hide());
