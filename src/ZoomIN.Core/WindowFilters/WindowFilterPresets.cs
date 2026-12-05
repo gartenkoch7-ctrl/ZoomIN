@@ -1,3 +1,5 @@
+using ZoomIN.Core.Games;
+
 namespace ZoomIN.Core.WindowFilters;
 
 /// <summary>
@@ -43,7 +45,17 @@ public static class WindowFilterPresets
         s_shellProcesses.Contains(kind.Process)
         || (string.Equals(kind.Process, "explorer.exe", StringComparison.OrdinalIgnoreCase) && s_shellClasses.Contains(kind.WindowClass));
 
-    /// <summary>The choice that applies without a user rule.</summary>
-    public static WindowFilterChoice ChoiceWithoutRule(WindowKind kind) =>
-        IsMedia(kind.Process) ? WindowFilterChoice.None : WindowFilterChoice.Automatic;
+    /// <summary>
+    /// The choice that applies without a user rule. A game of <see cref="GameCatalog"/> whose own
+    /// adaptation is installed and on (<paramref name="adaptationActive"/>) starts with "None", so
+    /// ZoomIN's filter does not act on top of it (ADR-0034, decision 3).
+    /// </summary>
+    public static WindowFilterChoice ChoiceWithoutRule(WindowKind kind, bool adaptationActive) =>
+        IsMedia(kind.Process) || (adaptationActive && GameCatalog.IsGame(kind.Process))
+            ? WindowFilterChoice.None
+            : WindowFilterChoice.Automatic;
+
+    /// <summary>A game of <see cref="GameCatalog"/> whose own adaptation is installed and on.</summary>
+    public static bool IsAdaptedGame(WindowKind kind, IReadOnlySet<string> adaptedGames) =>
+        adaptedGames.Contains(kind.Process) && GameCatalog.IsGame(kind.Process);
 }

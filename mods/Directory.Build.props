@@ -1,0 +1,21 @@
+<Project>
+  <!--
+    Game mods (ADR-0034) run inside the game process on the runtime of the mod loader (MelonLoader:
+    .NET 6), not on ZoomIN's .NET 10. They stop the repository-wide rules from being inherited and
+    set their own. Mods reference the game's interop assemblies from the local game folder
+    (BTD6Dir), which never enter the repository.
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <Deterministic>true</Deterministic>
+    <Company>ZoomIN contributors</Company>
+    <Product>ZoomIN</Product>
+    <Copyright>Copyright (c) ZoomIN contributors. MIT License.</Copyright>
+    <BTD6Dir Condition="'$(BTD6Dir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\BloonsTD6</BTD6Dir>
+  </PropertyGroup>
+</Project>

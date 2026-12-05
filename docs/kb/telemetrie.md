@@ -69,8 +69,8 @@ Bei M11 entfernt: volle Pfade in Settings-, Profil-, Backup- und Update-Meldunge
 ## EventId-Bereiche
 | Bereich | Projekt |
 |---|---|
-| 1000–1999 | App (1000 Lebenszyklus, 1100 sicherer Bildschirm (1120 Autostart, 1140 Kern-Modus, 1150 Prüfung – M10-Abschluss), 1200 Updates, 1300 Zoom, 1400 KI-Debug, 1500 Maus folgen, 1520 Übersicht, 1540 Fenster-Verschieben, 1600 Schärfe/Fett – reserviert, noch ungenutzt, 1620 eigene Farbschemata, 1640–1659 Markierungen, 1720 eingefrorene Monitore und Monitorwechsel, 1740–1759 Inseln, 1760 Maus-Puffer und Achsensperre) |
-| 2000–2999 | Platform (2000 Automation, 2100 Zeiger, 2200 Eingabe, 2300 sicherer Bildschirm (2320 Autostart, 2340 Prüfung – M10-Abschluss), 2400 Einstellungen, 2500 Shell, 2600 Updates, 2700 Filter pro Fenster, 2800 KI-Debug-Pipe, 2900 Fenster-Verschieben, 2920 Übersicht, 2940 Zeigerzaun und Zeiger versetzen, 2950–2959 Haltetaste, 2960 Haltetaste der Achsensperre) |
+| 1000–1999 | App (1000 Lebenszyklus, 1100 sicherer Bildschirm (1120 Autostart, 1140 Kern-Modus, 1150 Prüfung – M10-Abschluss), 1200 Updates, 1300 Zoom, 1400 KI-Debug, 1500 Maus folgen, 1520 Übersicht, 1540 Fenster-Verschieben, 1600 Schärfe/Fett – reserviert, noch ungenutzt, 1620 eigene Farbschemata, 1640–1659 Markierungen, 1720 eingefrorene Monitore und Monitorwechsel, 1740–1759 Inseln, 1760 Maus-Puffer und Achsensperre, 1800–1819 Spiele-Seite (M20)) |
+| 2000–2999 | Platform (2000 Automation, 2100 Zeiger, 2200 Eingabe, 2300 sicherer Bildschirm (2320 Autostart, 2340 Prüfung – M10-Abschluss), 2400 Einstellungen, 2500 Shell, 2600 Updates, 2700 Filter pro Fenster, 2800 KI-Debug-Pipe, 2900 Fenster-Verschieben, 2920 Übersicht, 2940 Zeigerzaun und Zeiger versetzen, 2950–2959 Haltetaste, 2960 Haltetaste der Achsensperre, 2980–2999 Spiel-Anpassungen (M20)) |
 | 3000–3999 | Rendering (3100 Übersicht, 3200 Schärfe/Fett, 3220 eigene Farbschemata, 3240–3259 Markierungen, 3300 Standbild, 3310 eingefrorene Monitore, 3320–3339 Inseln – reserviert, noch ungenutzt: der Render-Loop loggt nicht, Standbilder melden 3300/3301) |
 | 4000–4999 | Watchdog |
 | 5000–5999 | Setup (5040 Autostart – M10-Abschluss) |
@@ -123,6 +123,9 @@ Bei M11 entfernt: volle Pfade in Settings-, Profil-, Backup- und Update-Meldunge
 | `zoomin.view.window_drag` | app, secure | Fenster verschieben oder Größe ändern (G1), von der ersten Fensteränderung bis zum Loslassen; nur wenn ein Ziehen etwas bewirken kann (Zoom an, nicht Angedockt, Aktion nicht „unverändert“, ein Schalter an). Tags `zoomin.drag.kind` (`move`, `resize`; `unknown` nur bei Umriss-Ziehen mit unklarer Trefferzone), `zoomin.drag.action` (`lift`, `lower`; `unchanged` nur, wenn die Einstellung zwischen Drücken und Ziehen wechselte), `zoomin.zoom.before` (Stufe des Nutzers), `zoomin.zoom.during` (vorübergehende Stufe; fehlt, wenn sie nichts absenkte), `zoomin.drag.crossed_monitor`, `zoomin.drag.cleared` (Befehl des Nutzers oder neue Monitoranordnung), `zoomin.monitor` (Monitor am Ende). Keine Fenstertitel |
 | `zoomin.islands.edit` | app | Bearbeitungsmodus der Inseln (M19 B1) vom Kürzel bis zum Ende; eigener Wurzel-Ablauf über Threads hinweg. Tags `zoomin.islands.before` (Zahl vorher), am Ende `zoomin.islands.after` (Zahl danach) und `zoomin.islands.end` (`escape`, `shortcut`, `settings` (Knopf auf der Einstellungsseite), `idle`, `DesktopSwitch`, `SessionUnlock`, `DisplayChange`, `cleared` (Zoom-Befehl löschte die 1×), `changed` (Inseln von außen geändert), `failed`, `exit`). Die Dauer ist die des Ablaufs |
 | `zoomin.islands.toggle` | app | `Strg+Alt+I` bzw. Schalter „Inseln anzeigen“ (Tags `zoomin.islands.visible`, `zoomin.islands.count`) |
+| `zoomin.games.install` | app | Spiel-Anpassung installieren (M20, ADR-0034) nach Zustimmung im Warndialog bzw. „Aktualisieren“: ggf. MelonLoader laden und prüfen, entpacken, Mod kopieren, Manifest und Live-Konfiguration schreiben. Tags `zoomin.game` (`btd6`), `zoomin.games.result` (`Ok`, `GameRunning`, `ModFileMissing`, `DownloadFailed`, `ChecksumMismatch`, `AccessDenied`, `Failed`, `Busy` (anderer Vorgang für das Spiel läuft), `ConfigNotWritten`; ≠ `Ok` → Status Error). Darunter `zoomin.games.config` |
+| `zoomin.games.uninstall` | app | Spiel-Anpassung entfernen (Tags `zoomin.game`, `zoomin.games.result`) |
+| `zoomin.games.config` | app | Live-Konfiguration für den Mod schreiben (nach der Installation und bei jedem Umschalten; Tags `zoomin.game`, `zoomin.games.enabled`; Fehler: Ausnahmetyp) |
 
 ## Katalog: Messwerte
 Nur mit Export-Adresse und Stufe „Ausführlich“/„Benutzerdefiniert + Messwerte“. Im Render-Loop
@@ -264,6 +267,11 @@ ohne Allokation, auch mit dem SDK als Zuhörer (`RenderMetricsTests`).
 | 1762 | Fehler | Applying the pointer constraint failed; buffer and axis lock are off |
 | 1763 | Fehler | Re-applying the pointer constraint after {Trigger} failed |
 | 1764 | Debug | Pointer constraint: monitors read again ({Monitors} monitors) – Wiederholung nach einem Anzeigewechsel oder wenn weniger als zwei Monitore lesbar waren (jede Sekunde, höchstens zehnmal je Anlass) |
+| 1800 | Info | Game {Game}: install declined in the warning dialog |
+| 1801 | Info | Game {Game}: adaptation switched on: {Enabled} |
+| 1802 | Info | Game {Game}: {Operation} from the settings page: {Result} – `install`/`update`/`uninstall`, Ergebnis wie `zoomin.games.result` |
+| 1803 | Fehler | Game {Game}: {Operation} from the settings page failed – unerwartete Ausnahme in einem Knopf der Seite „Spiele“; die Seite zeigt „hat nicht geklappt“ |
+| 1804 | Fehler | The settings page for games could not be opened – unerwartete Ausnahme beim Öffnen der Seite „Spiele“; die Seite zeigt einen Hinweis statt abzustürzen |
 | 2001 | Fehler | UI Automation is unavailable; focus tracking is off |
 | 2002 | Info | Caret source in {Process}: {Source} |
 | 2003 | Fehler | Reading focus and caret failed; tracking goes on with the system caret |
@@ -373,6 +381,22 @@ ohne Allokation, auch mit dem SDK als Zuhörer (`RenderMetricsTests`).
 | 2962 | Warnung | Axis lock: installing the keyboard hook failed; the axis lock does not react to its key |
 | 2963 | Debug | Axis lock key release was missed (e.g. another desktop was active); released by the check – Taste bei der Prüfung nicht gedrückt (Prüfung alle 0,5 s, nur solange sie als gehalten gilt) |
 | 2964 | Fehler | Axis lock key handler failed {Count} times – vom Prüftakt (auch einmal 0,5 s nach dem Loslassen), `Reset` oder `Stop` gemeldet, nie aus dem Tastatur-Hook |
+| 2980 | Info | Game {Game} found in Steam library {Library} of {Libraries} – Index der Bibliothek, kein Pfad |
+| 2981 | Info | Game {Game} not found: {Reason} (`no Steam`, `not in any library`) |
+| 2982 | Info | Game {Game}: adaptation installed (loader by ZoomIN: {LoaderOwn}, {Files} files) |
+| 2983 | Warnung | Game {Game}: {Operation} refused: {Result} (`GameRunning`, `ModFileMissing`; `Failed`, wenn nicht prüfbar ist, ob das Spiel läuft) |
+| 2984 | Fehler | Game {Game}: install failed ({Reason}); {Files} written files removed again – Ausnahmetyp |
+| 2985 | Info | Game {Game}: adaptation removed (loader by ZoomIN: {LoaderOwn}, {Files} files) |
+| 2986 | Fehler | Game {Game}: removal failed ({Reason}) – Ausnahmetyp |
+| 2987 | Warnung | MelonLoader {Version} rejected: checksum mismatch – Download gelöscht, nichts entpackt |
+| 2988 | Warnung | MelonLoader {Version} not downloaded ({Reason}) – Ausnahmetyp |
+| 2989 | Info | MelonLoader {Version} ready ({Source}) (`cache`, `download`) |
+| 2990 | Debug | Game {Game}: live config written (enabled {Enabled}, map darkness {MapDarkness}) |
+| 2991 | Warnung | Game {Game}: live config not written ({Reason}) – Ausnahmetyp |
+| 2992 | Info | Game {Game}: a mod loader is already there; it stays as it is |
+| 2993 | Warnung | Game {Game}: {Count} unsafe or existing loader entries skipped – ZIP-Einträge außerhalb des Spielordners oder schon vorhandene Dateien |
+| 2994 | Warnung | Game {Game}: install manifest unreadable ({Reason}) – beim Entfernen gehen dann nur Mod-Datei und `UserData\ZoomIN\` |
+| 2995 | Warnung | Game {Game}: reading the Steam libraries failed ({Reason}) – Ausnahmetyp |
 | 3001 | Info | Zoom pipeline ready for {Monitor} |
 | 3002 | Info | Display changed on {Monitor}: {Reason} |
 | 3003 | Fehler | Zoom pipeline for {Monitor} failed |

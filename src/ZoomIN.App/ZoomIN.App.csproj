@@ -45,6 +45,16 @@
     <Content Include="Assets\ZoomIN.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Game adaptations (M20, ADR-0034): the BTD6 mod goes to GameMods\ next to ZoomIN.exe. It can only be
+       built on a PC with the game installed (it needs the game's interop assemblies), so it is copied only
+       if it exists; without it the page "Spiele" disables "Install" and says why. -->
+  <PropertyGroup>
+    <ZoomInBtd6Mod>..\..\mods\ZoomIN.Mods.Btd6\bin\Release\net6.0\ZoomIN.Mods.Btd6.dll</ZoomInBtd6Mod>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(ZoomInBtd6Mod)')">
+    <None Include="$(ZoomInBtd6Mod)" Link="GameMods\ZoomIN.Mods.Btd6.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <!-- Direct, so the [LoggerMessage] source generator runs here too (ADR-0019). -->

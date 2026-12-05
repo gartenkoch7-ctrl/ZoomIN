@@ -52,7 +52,8 @@ public sealed class AgentStateReport(
         Line(text, overview.Describe());
         var options = windows.Options;
         Line(text, $"Filter per window: {(options.Enabled ? "on" : "off")}, automatic filter {options.AutoFilter}, "
-            + $"sensitivity {options.Sensitivity} (light from {options.ThresholdPercent} %)");
+            + $"sensitivity {options.Sensitivity} (light from {options.ThresholdPercent} %), "
+            + $"adapted games: {(options.AdaptedGames.Count > 0 ? string.Join(", ", options.AdaptedGames) : "none")}");
         Line(text, $"Remembered rules: {options.Rules.Count}");
         foreach (var rule in options.Rules)
         {

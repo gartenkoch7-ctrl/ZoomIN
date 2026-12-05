@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ZoomIN.App.Views.Pages.GamesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:ZoomIN.App.Localization"
+    xmlns:vm="using:ZoomIN.App.ViewModels">
+
+    <!-- Game adaptations (M20, ADR-0034). The game's icon is read from its installed program at runtime. -->
+    <ScrollViewer>
+        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Style="{StaticResource CardStackStyle}">
+            <TextBlock Style="{StaticResource PageTitleStyle}" Text="{x:Bind loc:Text.Get('Games.Title')}" />
+            <TextBlock Text="{x:Bind loc:Text.Get('Games.Intro')}" TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="PageError"
+                AutomationProperties.LiveSetting="Assertive"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+
+            <ItemsControl IsTabStop="False" ItemsSource="{x:Bind Vm.Games}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GameRow">
+                        <Grid
+                            Margin="0,8,0,0"
+                            Padding="16,12,16,12"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            ColumnSpacing="16"
+                            CornerRadius="{StaticResource OverlayCornerRadius}"
+                            RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Width="48" Height="48" VerticalAlignment="Top">
+                                <Image
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Source="{x:Bind Icon, Mode=OneWay}"
+                                    Stretch="Uniform"
+                                    Visibility="{x:Bind HasIcon, Mode=OneWay}" />
+                                <FontIcon FontSize="32" Glyph="&#xE7FC;" Visibility="{x:Bind NoIcon, Mode=OneWay}" />
+                            </Grid>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind Description}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <ToggleSwitch
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Header="{x:Bind loc:Text.Get('Games.Active')}"
+                                IsEnabled="{x:Bind CanToggle, Mode=OneWay}"
+                                IsOn="{x:Bind Enabled, Mode=TwoWay}" />
+
+                            <StackPanel
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                                <Button
+                                    Click="OnInstall"
+                                    Content="{x:Bind loc:Text.Get('Games.Install')}"
+                                    IsEnabled="{x:Bind CanInstall, Mode=OneWay}"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Tag="{x:Bind}"
+                                    Visibility="{x:Bind ShowInstall, Mode=OneWay}" />
+                                <Button
+                                    Click="OnUpdate"
+                                    Content="{x:Bind loc:Text.Get('Games.Update')}"
+                                    IsEnabled="{x:Bind CanUpdate, Mode=OneWay}"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Tag="{x:Bind}"
+                                    Visibility="{x:Bind ShowUpdate, Mode=OneWay}" />
+                                <Button
+                                    Click="OnUninstall"
+                                    Content="{x:Bind loc:Text.Get('Games.Uninstall')}"
+                                    IsEnabled="{x:Bind CanUninstall, Mode=OneWay}"
+                                    Tag="{x:Bind}"
+                                    Visibility="{x:Bind IsInstalled, Mode=OneWay}" />
+                                <ProgressRing
+                                    Width="20"
+                                    Height="20"
+                                    IsActive="{x:Bind IsBusy, Mode=OneWay}" />
+                            </StackPanel>
+
+                            <StackPanel
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Spacing="4">
+                                <TextBlock Text="{x:Bind ModMissingText}" TextWrapping="Wrap" Visibility="{x:Bind ShowModMissing, Mode=OneWay}" />
+                                <TextBlock
+                                    AutomationProperties.LiveSetting="Polite"
+                                    Text="{x:Bind Message, Mode=OneWay}"
+                                    TextWrapping="Wrap"
+                                    Visibility="{x:Bind HasMessage, Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

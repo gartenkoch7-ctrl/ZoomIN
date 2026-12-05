@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using ZoomIN.Core.Diagnostics;
 using ZoomIN.Core.Filters;
+using ZoomIN.Core.Games;
 using ZoomIN.Core.Monitors;
 using ZoomIN.Core.Pointer;
 using ZoomIN.Core.Updates;
@@ -76,4 +77,7 @@ public abstract record SharedSettings : InputSettings
 
     /// <summary>Colour of the border of a frozen monitor, "#RRGGBB".</summary>
     public string FrozenFrameColor { get; set; } = RgbColor.Cyan.ToHex();
+
+    /// <summary>Game adaptations (M20, ADR-0034): on/off and strength per game; on from the factory.</summary>
+    public GameOptions Games { get; set; } = GameOptions.Default;
 }

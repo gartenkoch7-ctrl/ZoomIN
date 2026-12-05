@@ -130,6 +130,25 @@ public sealed class WindowTrackerTests
         Assert.Same(WindowRegions.Empty, model.Regions);
     }
 
+    [Fact]
+    public void Off_WithAnAdaptedGame_StillFollowsTheWindows_WithoutLooks()
+    {
+        using var white = TestWindow.White(s_whiteBounds);
+        var games = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "BloonsTD6.exe" };
+        var model = new WindowFilterModel(WindowFilterOptions.Default with { Enabled = false, AdaptedGames = games });
+        using var tracker = NewTracker(model);
+
+        // The game may run or not: other windows stay on the monitor filter and nothing is measured.
+        tracker.Update();
+        Assert.Equal(WindowPalette.Monitor, PaletteOf(tracker, white.Handle));
+        Assert.False(tracker.HasPendingLooks);
+
+        model.UpdateOptions(o => o with { AdaptedGames = new HashSet<string>() });
+        tracker.Update();
+        Assert.Empty(tracker.Snapshot.Windows);
+        Assert.Same(WindowRegions.Empty, model.Regions);
+    }
+
     internal static WindowTracker NewTracker(WindowFilterModel model) =>
         new(model, new Win32MonitorProvider(), new WindowFilterTelemetry(NullLogger.Instance), new ScreenSampler());
 

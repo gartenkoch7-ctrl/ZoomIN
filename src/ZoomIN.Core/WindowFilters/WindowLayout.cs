@@ -15,7 +15,7 @@ public static class WindowLayout
 
     public static WindowRegions Build(IReadOnlyList<TrackedWindow> frontToBack, WindowFilterOptions options)
     {
-        if (!options.Enabled)
+        if (!options.TracksWindows)
         {
             return WindowRegions.Empty;
         }

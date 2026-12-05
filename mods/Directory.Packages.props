@@ -1,0 +1,3 @@
+<Project>
+  <!-- Mods use no NuGet packages; everything comes from the mod loader and the game (see Directory.Build.props). -->
+</Project>

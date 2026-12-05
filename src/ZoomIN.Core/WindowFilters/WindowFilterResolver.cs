@@ -2,7 +2,8 @@ namespace ZoomIN.Core.WindowFilters;
 
 /// <summary>
 /// Order of ADR-0020 for one window: user choice → automatic → monitor filter. A window with a
-/// filter of its own is left out of the monitor filter, so it is never filtered twice.
+/// filter of its own is left out of the monitor filter, so it is never filtered twice. With the
+/// filter per window off, only an adapted game (ADR-0034) still keeps its own colours.
 /// </summary>
 public static class WindowFilterResolver
 {
@@ -16,7 +17,7 @@ public static class WindowFilterResolver
         }
 
         rule = options.RuleFor(kind);
-        return rule?.Choice ?? WindowFilterPresets.ChoiceWithoutRule(kind);
+        return rule?.Choice ?? WindowFilterPresets.ChoiceWithoutRule(kind, options.AdaptedGames.Contains(kind.Process));
     }
 
     /// <summary>Palette index for a normal window or a shell window (popups take their owner's).</summary>
@@ -24,7 +25,12 @@ public static class WindowFilterResolver
     {
         if (!options.Enabled)
         {
-            return WindowPalette.Monitor;
+            // The game darkens itself (ADR-0034, decision 3): a monitor filter on top would undo
+            // that, so it stays off the game even while the filter per window is off. User rules
+            // belong to the filter per window and rest with it.
+            return role != WindowRole.Shell && WindowFilterPresets.IsAdaptedGame(kind, options.AdaptedGames)
+                ? WindowPalette.Original
+                : WindowPalette.Monitor;
         }
 
         return ChoiceFor(kind, role, options, out var rule) switch
