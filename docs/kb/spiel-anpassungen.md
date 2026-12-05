@@ -181,11 +181,21 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 ### Strecke
 - Pfade aus `InGame.instance.bridge.Simulation.map.mapModel.paths[].points[].point` (`SMath.Vector3`,
   Simulations-Einheiten). Unity-Welt = (x, z, −y), am Bildschirm geprüft; das Band liegt 0,5 höher.
-- Je Pfad ein `LineRenderer` mit einer 1×32-Textur quer zur Breite (dunkle Kontur, gelber Rand,
-  schwache Füllung), Material `Sprites/Default` mit `HideAndDontSave`. Einmal pro Karte gebaut
-  (Zeiger der Karte alle 30 Bilder geprüft), nichts pro Bild.
-- Breite der Strecke auf Affenaue ≈ 15 Sim-Einheiten, Band 17. An Kreuzungen laufen die Ränder
-  über die Strecke (bewusst so gelassen).
+- Rand und Füllung sind getrennte `LineRenderer` mit je einer 1×32-Textur quer zur Breite (Rand:
+  dunkle Kontur + gelber Rand, innen klar; Füllung: schwach hell, außen klar), Material
+  `Sprites/Default` mit `HideAndDontSave`, flache Enden (`numCapVertices = 0`). Einmal pro Karte
+  gebaut (Zeiger der Karte alle 30 Bilder geprüft), nichts pro Bild.
+- Breite der Strecke auf Affenaue ≈ 15 Sim-Einheiten, Band 17.
+- Kreuzungen (`TrackRuns.Split`, auch ein Pfad, der sich selbst kreuzt wie auf Affenaue): Pfade in
+  Schritten von 1,5 abgetastet. Ein Rand fällt weg, wo die Mittellinie in einem anderen, quer
+  laufenden Teil des Bands liegt; parallel laufende Teile (gemeinsames Stück zweier Pfade) behalten
+  den Rand des früheren. Die Füllung fällt weg, wo ein früherer Teil sie schon hat (sonst doppelt
+  so hell). Vorher liefen die gelben Ränder quer über die Kreuzung (Beobachtung 2026-12-05).
+- Nachbarn desselben Pfads (Bogen) zählen nicht als Kreuzung: Abstand **entlang des Pfads** unter
+  4 × halbe Breite. Gemessen als echte Bogenlänge, nicht als Zahl der Abtastpunkte – jeder
+  Modellpunkt bleibt ein Abtastpunkt, und in Kurven liegen sie dicht; mit Punktzahl fehlten die
+  Ränder in den Kurven.
+- Kreuzungsfelder zeigen danach die eigene dunkle Randkante der Spielgrafik; das ist Absicht.
 - Braucht eine Referenz auf `Assembly-CSharp.dll` (Interop des Spielcodes).
 
 ### Bloon-Rand

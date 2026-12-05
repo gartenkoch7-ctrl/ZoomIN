@@ -7,10 +7,11 @@ using UnityEngine;
 namespace ZoomIN.Mods.Btd6;
 
 /// <summary>
-/// Marks the bloon track on the darkened map: one band per path along the path the simulation
-/// uses, light at both edges and faintly lit inside, drawn on the ground under bloons and towers.
-/// The band is a LineRenderer with a texture across its width, so corners come out round without
-/// computing offset curves. Built once per map; nothing runs per frame.
+/// Marks the bloon track on the darkened map: a band along the paths the simulation uses, light
+/// at both edges and faintly lit inside, drawn on the ground under bloons and towers. Edges and
+/// fill are separate LineRenderers with a texture across their width, so corners come out round
+/// without computing offset curves, and both can stop where paths cross (<see cref="TrackRuns"/>).
+/// Built once per map; nothing runs per frame.
 /// </summary>
 internal sealed class TrackOutline
 {
@@ -32,10 +33,15 @@ internal sealed class TrackOutline
     private static readonly Color s_contour = new(0.08f, 0.06f, 0.02f, 0.85f);
     private static readonly Color s_edge = new(1f, 0.86f, 0.3f, 1f);
     private static readonly Color s_fill = new(1f, 0.95f, 0.8f, 0.22f);
+    private static readonly Color s_clear = new(0f, 0f, 0f, 0f);
 
     private readonly MelonLogger.Instance _log;
     private readonly List<GameObject> _bands = new();
-    private Material _material;
+    private readonly List<Vector3[]> _paths = new();
+    private readonly List<List<Vector3>> _edgeRuns = new();
+    private readonly List<List<Vector3>> _fillRuns = new();
+    private Material _edgeMaterial;
+    private Material _fillMaterial;
     // Holding the wrapper keeps a GC handle on the map, so its address cannot be reused by the
     // next map while we still compare against it.
     private Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase _mapHold;
@@ -73,7 +79,7 @@ internal sealed class TrackOutline
         Clear();
         _map = pointer;
         _mapHold = map;
-        if (map?.mapModel?.paths != null && (_material != null || CreateMaterial()))
+        if (map?.mapModel?.paths != null && (_edgeMaterial != null || CreateMaterials()))
         {
             Build(map.mapModel.paths);
         }
@@ -81,6 +87,7 @@ internal sealed class TrackOutline
 
     private void Build(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<Il2CppAssets.Scripts.Models.Map.PathModel> paths)
     {
+        _paths.Clear();
         foreach (var path in paths)
         {
             var points = path?.points;
@@ -89,30 +96,57 @@ internal sealed class TrackOutline
                 continue;
             }
 
-            var line = new GameObject().AddComponent<LineRenderer>();
-            line.useWorldSpace = true;
-            line.sharedMaterial = _material;
-            line.textureMode = LineTextureMode.Stretch;
-            line.alignment = LineAlignment.TransformZ;
-            line.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            line.widthMultiplier = BandWidth;
-            line.numCornerVertices = 6;
-            line.numCapVertices = 4;
-            line.positionCount = points.Length;
+            var copy = new Vector3[points.Length];
             for (var i = 0; i < points.Length; i++)
             {
-                line.SetPosition(i, ToWorld(points[i].point));
+                var p = points[i].point;
+                copy[i] = new Vector3(p.x, p.y, p.z);
             }
 
-            _bands.Add(line.gameObject);
+            _paths.Add(copy);
         }
 
-        _log.Msg($"Track outlined: {_bands.Count} path(s)");
+        _edgeRuns.Clear();
+        _fillRuns.Clear();
+        TrackRuns.Split(_paths, BandWidth / 2f, _edgeRuns, _fillRuns);
+        foreach (var run in _fillRuns)
+        {
+            AddLine(run, _fillMaterial);
+        }
+
+        foreach (var run in _edgeRuns)
+        {
+            AddLine(run, _edgeMaterial);
+        }
+
+        _log.Msg($"Track outlined: {_paths.Count} path(s), {_edgeRuns.Count} edge run(s), {_fillRuns.Count} fill run(s)");
+    }
+
+    private void AddLine(List<Vector3> run, Material material)
+    {
+        var line = new GameObject().AddComponent<LineRenderer>();
+        line.useWorldSpace = true;
+        line.sharedMaterial = material;
+        line.textureMode = LineTextureMode.Stretch;
+        line.alignment = LineAlignment.TransformZ;
+        line.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        line.widthMultiplier = BandWidth;
+        line.numCornerVertices = 6;
+
+        // Flat ends: a run stops at the edge of the part it crosses, a round cap would reach into it.
+        line.numCapVertices = 0;
+        line.positionCount = run.Count;
+        for (var i = 0; i < run.Count; i++)
+        {
+            line.SetPosition(i, ToWorld(run[i]));
+        }
+
+        _bands.Add(line.gameObject);
     }
 
     // The simulation's plane is x right, y down the screen, z up; the game draws it on Unity's
     // ground plane (x, z) with height on y.
-    private static Vector3 ToWorld(Il2CppAssets.Scripts.Simulation.SMath.Vector3 p) => new(p.x, p.z + Lift, -p.y);
+    private static Vector3 ToWorld(Vector3 p) => new(p.x, p.z + Lift, -p.y);
 
     /// <summary>Takes the bands away, for when this part switches itself off.</summary>
     public void Hide() => SetVisible(false);
@@ -148,7 +182,7 @@ internal sealed class TrackOutline
         _bands.Clear();
     }
 
-    private bool CreateMaterial()
+    private bool CreateMaterials()
     {
         var shader = Shader.Find("Sprites/Default");
         if (shader == null)
@@ -158,6 +192,15 @@ internal sealed class TrackOutline
             return false;
         }
 
+        _edgeMaterial = CreateMaterial(shader, edge: true);
+        _fillMaterial = CreateMaterial(shader, edge: false);
+        return true;
+    }
+
+    // The edge texture is clear inside, the fill texture clear at the sides; together they give
+    // the old band.
+    private static Material CreateMaterial(Shader shader, bool edge)
+    {
         var texture = new Texture2D(1, TextureHeight)
         {
             wrapMode = TextureWrapMode.Clamp,
@@ -167,16 +210,15 @@ internal sealed class TrackOutline
         for (var y = 0; y < TextureHeight; y++)
         {
             var fromSide = Math.Min(y, TextureHeight - 1 - y);
-            var colour = fromSide < ContourRows ? s_contour
-                : fromSide < ContourRows + EdgeRows ? s_edge
-                : s_fill;
+            var colour = fromSide < ContourRows ? (edge ? s_contour : s_clear)
+                : fromSide < ContourRows + EdgeRows ? (edge ? s_edge : s_clear)
+                : (edge ? s_clear : s_fill);
             texture.SetPixel(0, y, colour);
         }
 
         texture.Apply();
 
         // Survives UnloadUnusedAssets between scenes, like the other parts' own objects.
-        _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave, mainTexture = texture };
-        return true;
+        return new Material(shader) { hideFlags = HideFlags.HideAndDontSave, mainTexture = texture };
     }
 }
