@@ -93,7 +93,7 @@ internal static class TrackField
         }
     }
 
-    private static float DistanceSquared(float px, float py, Vector3 a, Vector3 b)
+    internal static float DistanceSquared(float px, float py, Vector3 a, Vector3 b)
     {
         var abx = b.x - a.x;
         var aby = b.y - a.y;

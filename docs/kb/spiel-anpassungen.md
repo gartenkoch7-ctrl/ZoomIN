@@ -196,6 +196,13 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 - Breite der Strecke auf Affenaue ≈ 15 Sim-Einheiten, Band 17 (halbe Breite 8,5).
 - Karte 3 hat 8 Pfade und Höhe bis 2; Felsen und Brücken der Spielgrafik liegen über dem Band.
 - Textur auf Karten 1–3 bis ca. 1700×1600 Texel (≈ 11 MB RGBA), Aufbau beim Laden der Karte.
+- **Grasbüschel** (`GrassUnderTrack`): 3D-Meshes unter `Map/Environment/Grass/<Büschel>/Grass@Wave/
+  NonKeyableGrp/Grass` (Sortierung Default:0), höher als das Band und deshalb darüber gezeichnet.
+  Büschel, die das Band berühren (Name „grass“ im Pfad, Ausdehnung < 30, Oberkante über dem Band),
+  werden am Büschel-Objekt (höchster Elternteil mit nur diesem Renderer, über der Wellen-Animation)
+  in y auf 2 % gestaucht, notfalls unter das Band gesenkt. Die Kamera sieht die Halme von der
+  Seite, flach sind sie praktisch unsichtbar; Büschel neben dem Band bleiben. Zurückgesetzt bei
+  Kartenwechsel oder wenn das Band ausgeht. Affenaue: 11 Büschel.
 - Braucht eine Referenz auf `Assembly-CSharp.dll` (Interop des Spielcodes).
 
 ### Bloon-Rand

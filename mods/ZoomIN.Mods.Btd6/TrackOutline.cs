@@ -34,6 +34,7 @@ internal sealed class TrackOutline
 
     private readonly MelonLogger.Instance _log;
     private readonly List<Vector3[]> _paths = new();
+    private readonly GrassUnderTrack _grass = new();
     private GameObject _band;
     private Texture2D _texture;
     private Mesh _mesh;
@@ -135,7 +136,9 @@ internal sealed class TrackOutline
         var ground = new Rect(bounds.xMin, bounds.yMin, width * texel, rows * texel);
         _band = CreateQuad(ground, height + Lift);
         _built = true;
-        _log.Msg($"Track outlined: {_paths.Count} path(s), {width}x{rows} texels of {texel:0.##}, height {height:0.#}");
+        var mapRoot = GameObject.Find("Map");
+        var tufts = mapRoot == null ? 0 : _grass.Lower(mapRoot, _paths, HalfWidth, height + Lift);
+        _log.Msg($"Track outlined: {_paths.Count} path(s), {width}x{rows} texels of {texel:0.##}, height {height:0.#}, {tufts} grass tuft(s) under the band");
     }
 
     // Blends across each zone border over one texel, so the borders are smooth when zoomed in.
@@ -192,6 +195,7 @@ internal sealed class TrackOutline
 
     private void Clear()
     {
+        _grass.Restore();
         if (_band != null)
         {
             UnityEngine.Object.Destroy(_band);
