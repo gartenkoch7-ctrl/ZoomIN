@@ -8,8 +8,9 @@ namespace ZoomIN.Mods.Btd6;
 
 /// <summary>
 /// Menus and popups: panel backgrounds (the light blue and brown boards) get darker with their hue
-/// kept, dark texts on them turn light; blue buttons, the class boards of the tower list and the
-/// blue upgrade tiles turn nearly black; rays and patterns of the upgrade view are switched off.
+/// kept, grey and dull texts turn pure white (see <see cref="TextColours"/>); blue buttons, the
+/// class boards of the tower list and the blue upgrade tiles turn nearly black; rays and patterns
+/// of the upgrade view are switched off.
 /// Other buttons and icons stay original, so they still stand out.
 /// Popups appear at any time, so the UI is looked at a few times a second; each graphic is
 /// changed once and changed again only if the game sets a new colour.
@@ -24,7 +25,6 @@ internal sealed class PanelDarkener
 
     // Not fully black: the edges of the button and board sprites stay faintly visible.
     private const float BlackFactor = 0.1f;
-    private const float DarkTextLuma = 0.45f;
 
     private readonly MelonLogger.Instance _log;
     private readonly Dictionary<IntPtr, Entry> _changed = new();
@@ -83,9 +83,9 @@ internal sealed class PanelDarkener
         foreach (var text in UnityEngine.Object.FindObjectsOfType<Il2CppTMPro.TMP_Text>())
         {
             var c = text.color;
-            if (Luma(c) < DarkTextLuma)
+            if (TextColours.ShouldBeWhite(c))
             {
-                Apply(text, new Color(0.92f, 0.94f, 0.97f, c.a), UiRole.Keep);
+                Apply(text, TextColours.White(c), UiRole.Keep);
             }
         }
 
@@ -213,8 +213,6 @@ internal sealed class PanelDarkener
         var factor = role == UiRole.Black ? BlackFactor : PanelFactor;
         return new Color(c.r * factor, c.g * factor, c.b * factor, c.a);
     }
-
-    private static float Luma(Color c) => (0.2126f * c.r) + (0.7152f * c.g) + (0.0722f * c.b);
 
     private readonly record struct Entry(Graphic Graphic, Color Original, Color Applied, UiRole Role);
 }

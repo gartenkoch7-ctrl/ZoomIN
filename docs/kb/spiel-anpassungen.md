@@ -146,8 +146,13 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 ### Menüs (die blauen Popups mit weißer Schrift)
 - Panels erkennt der Mod am Sprite-Namen (`MainBGPanelBlueNotches`, `SmallFrameThin` (blau
   eingefärbt), `BrownInsertPanel`, `InsertPanelWhiteRound`, `SmallSquareWhite` …), Ausschlüsse für
-  Knöpfe, Icons, Sterne, Medaillen. `Image.color` × 0,38; TMP-Text mit Helligkeit < 0,45 wird
-  hell (0,92 / 0,94 / 0,97). Weiße Schrift bleibt weiß und steht jetzt auf dunklem Grund.
+  Knöpfe, Icons, Sterne, Medaillen. `Image.color` × 0,38. Weiße Schrift bleibt weiß und steht jetzt auf dunklem Grund.
+- **Texte reines Weiß** (`TextColours`, 2026-12-05): grau (0,5 / 0,926), dunkel (Maximum < 0,5)
+  oder gedeckt (Sättigung < 0,65, z. B. Braun 0,808/0,608/0,337) → `(1, 1, 1)`. Das frühere Hellgrau
+  des Mods (0,92/0,94/0,97) sah nicht sauber aus. Signalfarben bleiben: Grün (Preise, XP), Gold
+  (Kosten), Gelb (Bänder), Rot. Gemessen mit Probe-Befehl `texts`: keine Farb-Tags im Text, keine
+  Vertex-Verläufe, keine animierten Textfarben in Hauptmenü, Affenauswahl, Upgrade-Ansicht,
+  Schwierigkeit und im Spiel (Sandkasten).
 - Setzt das Spiel eine Farbe neu, wendet der Mod sie erneut an; beim Ausschalten setzt er nur
   zurück, was noch seine Farbe trägt.
 - **Fast schwarz (× 0,1, Wunsch des Nutzers 2026-12-05):** blaue Knöpfe (`BlueBtn`,
@@ -209,7 +214,9 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 ### Testen ohne Maus
 Das Spike-Werkzeug `mods/spike/Btd6Probe` (nicht ausgeliefert) liest Befehle aus
 `UserData\ZoomINProbe\cmd.txt`: `dump`, `buttons`, `click <Pfad oder Beschriftung>`,
-`props <Pfadteil>` (Shader-Eigenschaften), `blit`, `panels`. Damit lässt sich das Spiel per Skript
+`props <Pfadteil>` (Shader-Eigenschaften), `blit`, `panels`. `texts` schreibt jede sichtbare TMP-Schrift mit
+Farbe, Farb-Tags, Verlauf, Materialfarben und Änderung seit dem letzten Aufruf nach `texts.txt`
+(enthält Spieltexte, auch den Kontonamen im Modding-Popup – nicht weitergeben). Damit lässt sich das Spiel per Skript
 bis in eine Karte steuern, wenn ein anderes Fenster vor dem Spiel liegt.
 - `shot`: rendert die Kameras nach `UserData\ZoomINProbe\shot.png` (ein Bildschirmfoto des
   DX12-Fensters von außen ist schwarz, wenn das Spiel verdeckt ist).
