@@ -125,7 +125,8 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 - `MapDarkener`: Karte und Kulisse des Hauptmenüs dunkler, Farbton bleibt.
 - `PanelDarkener` + `PanelNames`: Menü-Panels dunkel, dunkle Schrift hell.
 - `BloonOutline`: heller Rand hinter jedem Bloon.
-- `TrackOutline`: Band entlang der Bloon-Strecke (gelber Rand, dunkle Kontur, leicht helle Füllung).
+- `TrackOutline` + `TrackField`: Band entlang der Bloon-Strecke (gelber Rand, dunkle Kontur, leicht
+  helle Füllung), als Distanzfeld-Textur.
 
 ### Wie die Karten gebaut sind
 - Wurzelobjekt `Map` (im Spiel) bzw. `MainMenuWorld` (Hauptmenü). Alles darunter ist Kulisse;
@@ -180,22 +181,21 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 
 ### Strecke
 - Pfade aus `InGame.instance.bridge.Simulation.map.mapModel.paths[].points[].point` (`SMath.Vector3`,
-  Simulations-Einheiten). Unity-Welt = (x, z, −y), am Bildschirm geprüft; das Band liegt 0,5 höher.
-- Rand und Füllung sind getrennte `LineRenderer` mit je einer 1×32-Textur quer zur Breite (Rand:
-  dunkle Kontur + gelber Rand, innen klar; Füllung: schwach hell, außen klar), Material
-  `Sprites/Default` mit `HideAndDontSave`, flache Enden (`numCapVertices = 0`). Einmal pro Karte
-  gebaut (Zeiger der Karte alle 30 Bilder geprüft), nichts pro Bild.
-- Breite der Strecke auf Affenaue ≈ 15 Sim-Einheiten, Band 17.
-- Kreuzungen (`TrackRuns.Split`, auch ein Pfad, der sich selbst kreuzt wie auf Affenaue): Pfade in
-  Schritten von 1,5 abgetastet. Ein Rand fällt weg, wo die Mittellinie in einem anderen, quer
-  laufenden Teil des Bands liegt; parallel laufende Teile (gemeinsames Stück zweier Pfade) behalten
-  den Rand des früheren. Die Füllung fällt weg, wo ein früherer Teil sie schon hat (sonst doppelt
-  so hell). Vorher liefen die gelben Ränder quer über die Kreuzung (Beobachtung 2026-12-05).
-- Nachbarn desselben Pfads (Bogen) zählen nicht als Kreuzung: Abstand **entlang des Pfads** unter
-  4 × halbe Breite. Gemessen als echte Bogenlänge, nicht als Zahl der Abtastpunkte – jeder
-  Modellpunkt bleibt ein Abtastpunkt, und in Kurven liegen sie dicht; mit Punktzahl fehlten die
-  Ränder in den Kurven.
-- Kreuzungsfelder zeigen danach die eigene dunkle Randkante der Spielgrafik; das ist Absicht.
+  Simulations-Einheiten). Unity-Welt = (x, z, −y), am Bildschirm geprüft.
+- **Distanzfeld** (`TrackField`): eine Textur über den Boden der Strecke (0,25 Sim-Einheiten je
+  Texel, höchstens 4096 je Seite). Jedes Texel färbt sich nach dem Abstand zum nächsten Pfad:
+  außen dunkle Kontur (1,06), dann gelber Rand (2,66), innen schwach hell; Übergänge über ein
+  Texel weich. Gezeichnet als **ein** Viereck (`MeshRenderer`, `Sprites/Default`,
+  `HideAndDontSave`) in Höhe max(z) + 0,5. Einmal pro Karte gebaut (Zeiger der Karte alle 30
+  Bilder geprüft), nichts pro Bild; Textur und Mesh werden beim Kartenwechsel zerstört.
+- Warum kein `LineRenderer` mehr: Als Linien liefen die gelben Ränder quer über Kreuzungen, und die
+  Füllung lag doppelt. Linien an Kreuzungen zu kappen ließ bei flachen Kreuzungswinkeln schiefe
+  Enden und Keile ohne Füllung (Karte 2). Das Distanzfeld ist die Vereinigung aller Pfade:
+  Kreuzungen, Abzweige und gemeinsame Stücke kommen bei jedem Winkel sauber, die Füllung genau
+  einmal, Kurven und Enden rund (Beobachtung 2026-12-05, Karten 1–3 geprüft).
+- Breite der Strecke auf Affenaue ≈ 15 Sim-Einheiten, Band 17 (halbe Breite 8,5).
+- Karte 3 hat 8 Pfade und Höhe bis 2; Felsen und Brücken der Spielgrafik liegen über dem Band.
+- Textur auf Karten 1–3 bis ca. 1700×1600 Texel (≈ 11 MB RGBA), Aufbau beim Laden der Karte.
 - Braucht eine Referenz auf `Assembly-CSharp.dll` (Interop des Spielcodes).
 
 ### Bloon-Rand
