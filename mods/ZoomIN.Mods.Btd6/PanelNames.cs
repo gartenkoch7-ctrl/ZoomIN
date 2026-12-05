@@ -13,7 +13,7 @@ internal enum UiRole
 
     /// <summary>
     /// Nearly black: blue buttons (white text on light blue was hard to read) and the coloured
-    /// boards behind the monkeys in the tower list (white, green, purple, gold per class) and the
+    /// boards and class tabs of the monkey list (white, green, purple, gold per class) and the
     /// blue upgrade tiles, so the monkey and upgrade icons stand out cleanly.
     /// </summary>
     Black,
@@ -30,8 +30,12 @@ internal enum UiRole
 internal static class PanelNames
 {
     // Seen in the game (2026-12-05): BlueBtn, BlueBtnSquare, BlueBtnCircleSmall, BlueBtnLong;
-    // TowerContainerPrimary/Military/Magic/Support/Hero; UpgradeContainerBlue (upgrade view).
-    private static readonly string[] s_black = { "BlueBtn", "TowerContainer", "ContainerBlue" };
+    // TowerContainerPrimary/Military/Magic/Support/Hero; UpgradeContainerBlue (upgrade view);
+    // the class tabs of the monkey list PrimaryBtn, MilitaryBtn, MagicBtn, SupportBtn.
+    private static readonly string[] s_black =
+    {
+        "BlueBtn", "TowerContainer", "ContainerBlue", "PrimaryBtn", "MilitaryBtn", "MagicBtn", "SupportBtn",
+    };
 
     // Upgrade view: GodRay, GodRaySmallUi, paragonpattern01/02, GlowSkillStarParagon(Text).
     private static readonly string[] s_hide = { "GodRay", "paragonpattern", "GlowSkillStar" };

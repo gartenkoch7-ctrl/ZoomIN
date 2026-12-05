@@ -29,7 +29,8 @@ internal sealed class PanelDarkener
     private readonly MelonLogger.Instance _log;
     private readonly Dictionary<IntPtr, Entry> _changed = new();
     private readonly Dictionary<IntPtr, UiRole> _roles = new();
-    private readonly Dictionary<IntPtr, Image> _hidden = new();
+    private readonly EffectHider _effects = new();
+    private readonly DrivenColours _driven = new();
     private readonly List<IntPtr> _dead = new();
     private bool _on;
     private int _frames;
@@ -55,20 +56,27 @@ internal sealed class PanelDarkener
             return;
         }
 
+        var hidden = _effects.Count;
+        var driven = _driven.Count;
         foreach (var img in UnityEngine.Object.FindObjectsOfType<Image>())
         {
             var role = RoleOf(img.sprite);
             if (role == UiRole.Hide)
             {
-                Hide(img);
+                _driven.Release(img);
+                _effects.Hide(img);
             }
-            else if (role != UiRole.Keep)
+            else if (role == UiRole.Keep)
             {
-                Apply(img, Changed(img.color, role), role);
+                Release(img);
+            }
+            else if (_driven.Contains(img))
+            {
+                _driven.Refresh(img);
             }
             else
             {
-                Release(img);
+                Apply(img, Changed(img.color, role), role);
             }
         }
 
@@ -79,6 +87,12 @@ internal sealed class PanelDarkener
             {
                 Apply(text, new Color(0.92f, 0.94f, 0.97f, c.a), UiRole.Keep);
             }
+        }
+
+        // Once per new screen, not per frame: tells from the log what the mod found there.
+        if (_effects.Count > hidden || _driven.Count > driven)
+        {
+            _log.Msg($"UI: {_effects.Count} effect(s) hidden, {_driven.Count} animated graphic(s) darkened");
         }
 
         if (++_scans % PruneScans == 0)
@@ -97,50 +111,24 @@ internal sealed class PanelDarkener
             }
         }
 
-        foreach (var img in _hidden.Values)
-        {
-            if (img != null)
-            {
-                img.enabled = true;
-            }
-        }
-
-        _log.Msg($"Panels restored: {_changed.Count}, effects shown again: {_hidden.Count}");
+        _log.Msg($"Panels restored: {_changed.Count}, animated {_driven.Count}, effects shown again: {_effects.Count}");
         _changed.Clear();
-        _hidden.Clear();
+        _driven.RestoreAll();
+        _effects.ShowAll();
     }
 
     // The game swapped the sprite for one the mod leaves alone (a blue tile turned green after a
     // purchase, a toggle button changed colour): give the game its colour back, so the new
-    // sprite is not drawn nearly black.
+    // sprite is not drawn nearly black, and switch a hidden effect on again.
     private void Release(Image img)
     {
-        if (_changed.TryGetValue(img.Pointer, out var entry))
+        if (_changed.Remove(img.Pointer, out var entry) && img.color == entry.Applied)
         {
-            if (img.color == entry.Applied)
-            {
-                img.color = entry.Original;
-            }
-
-            _changed.Remove(img.Pointer);
+            img.color = entry.Original;
         }
 
-        // Likewise a switched-off effect whose image now shows something else.
-        if (_hidden.Remove(img.Pointer))
-        {
-            img.enabled = true;
-        }
-    }
-
-    // Switched off rather than made transparent: the game animates the colour of some of them
-    // (glittering stars), which would undo a colour every frame.
-    private void Hide(Image img)
-    {
-        if (img.enabled)
-        {
-            img.enabled = false;
-            _hidden[img.Pointer] = img;
-        }
+        _driven.Release(img);
+        _effects.Show(img);
     }
 
     private void Apply(Graphic graphic, Color applied, UiRole role)
@@ -160,6 +148,14 @@ internal sealed class PanelDarkener
                 // colour is still ours, so start again from the game's colour.
                 original = entry.Original;
                 applied = role != UiRole.Keep ? Changed(original, role) : applied;
+            }
+            else if (role != UiRole.Keep && current == entry.Original)
+            {
+                // Back to exactly the old colour: an animation writes it every frame, so a colour
+                // set here would not last. Darken through the canvas renderer instead.
+                _changed.Remove(graphic.Pointer);
+                _driven.Take(graphic, role == UiRole.Black ? BlackFactor : PanelFactor);
+                return;
             }
             else
             {
@@ -208,19 +204,8 @@ internal sealed class PanelDarkener
             _changed.Remove(key);
         }
 
-        _dead.Clear();
-        foreach (var pair in _hidden)
-        {
-            if (pair.Value == null)
-            {
-                _dead.Add(pair.Key);
-            }
-        }
-
-        foreach (var key in _dead)
-        {
-            _hidden.Remove(key);
-        }
+        _driven.Prune();
+        _effects.Prune();
     }
 
     private static Color Changed(Color c, UiRole role)

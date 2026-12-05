@@ -154,11 +154,20 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
   `BlueBtnSquare`, `BlueBtnCircleSmall`, `BlueBtnLong` – weiße Schrift auf Hellblau war schlecht
   lesbar), die Klassen-Felder hinter den Affen in der Turmliste (`TowerContainerPrimary/Military/
   Magic/Support/Hero`, ab Werk weiß/grün/lila/gold) und die blauen Kacheln der Upgrade-Ansicht
-  (`UpgradeContainerBlue`). Die Icons darauf bleiben original und heben sich sauber ab.
-  Gesperrte Felder tragen das Material `GrayscaleUI` – Farbe × 0,1 wirkt dort gleich.
-- **Ausgeblendet in der Upgrade-Ansicht** (`TowerUpgradesUI`, Komponente `enabled = false`, nicht
-  Alpha, weil das Spiel die Farbe der Sterne animiert): `GodRay`, `GodRaySmallUi`,
-  `paragonpattern01/02`, `GlowSkillStarParagon(Text)`. Auswahlrahmen (`…GlowOutline…`) bleiben.
+  (`UpgradeContainerBlue`), dazu die Klassen-Reiter der Affenauswahl (`PrimaryBtn`,
+  `MilitaryBtn`, `MagicBtn`, `SupportBtn`). Die Icons darauf bleiben original und heben sich
+  sauber ab. Gesperrte Felder tragen das Material `GrayscaleUI` – Farbe × 0,1 wirkt dort gleich.
+- **Animierte Grafiken** (`DrivenColours`): Die Upgrade-Kacheln und `TowerContainerPrimaryLarge`
+  bekommen ihre `Image.color` jedes Bild vom Spiel neu gesetzt (im Test 2026-12-05 blieb die Farbe
+  trotz Mod bei 1,0). Erkennung: Beim nächsten Durchlauf steht wieder genau die Originalfarbe da.
+  Dann dunkelt der Mod über `CanvasRenderer.SetColor` ab (multipliziert mit der Grafikfarbe, von
+  der Animation unberührt). Ein Knopf-Übergang (`CrossFadeColor`) setzt diese Farbe ebenfalls;
+  dann wird sein Wert das neue Original. Log: „UI: n effect(s) hidden, m animated graphic(s)
+  darkened“ (in der Upgrade-Ansicht 16).
+- **Ausgeblendet** (`EffectHider`, Komponente `enabled = false`, nicht Alpha, weil das Spiel die
+  Farbe der Sterne animiert): `GodRay`, `GodRaySmallUi`, `paragonpattern01/02`,
+  `GlowSkillStarParagon(Text)` – gilt überall, betrifft vor allem die Upgrade-Ansicht
+  (`TowerUpgradesUI`), aber auch Strahlen im Hauptmenü. Auswahlrahmen (`…GlowOutline…`) bleiben.
   Beim Ausschalten schaltet der Mod sie wieder ein (auch eins, das das Spiel inzwischen selbst
   ausgeschaltet hätte – bei reiner Deko hingenommen).
 - Rollen nach Namen in `PanelNames.RoleOf` (`UiRole`: `Keep`, `Panel`, `Black`, `Hide`); Schwarz
