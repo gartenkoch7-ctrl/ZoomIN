@@ -155,6 +155,9 @@ Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
 - Größe: 22 Einheiten × Faktor × Bildschirmhöhe / 1080 Pixel; bei 1× wäre das etwa ein normaler
   Windows-Pfeil auf 1080p. Spitze = Pivot, Position = `Input.mousePosition` (Legacy-Input ist im
   Spiel aktiv: `UnityEngine.InputLegacyModule` steht in `ScriptingAssemblies.json`).
+- Im Spiel geprüft (2026-12-05, 1080p, Probe `screen`): Hauptmenü und Kartenauswahl zeigen den
+  Pfeil über allem; 3× → 4× → 1× wirkt live binnen etwa einer Sekunde, bei 1× ist der eigene Pfeil
+  weg. Der Hardware-Zeiger des Spiels ist in `screen` nie zu sehen, nur der eigene Pfeil.
 - Maus außerhalb des Spielfensters: eigener Zeiger aus, `Cursor.visible = true`. Zeigergröße 1 oder
   Anpassung aus: nichts ausgeblendet, das Spiel zeigt seinen Zeiger.
 
