@@ -74,6 +74,7 @@ public sealed partial class SettingsWindow : Window
         Add(Text.Get("NavOverview"), "", typeof(OverviewPage));
         Add(Text.NavZoom, "", typeof(ZoomPage));
         Add(Text.Get("NavFilter"), "", typeof(FilterPage));
+        Add(Text.Get("NavGames"), "", typeof(GamesPage));
         Add(Text.Get("NavPointer"), "", typeof(PointerPage));
         Add(Text.NavTracking, "", typeof(TrackingPage));
         Add(Text.NavHotkeys, "", typeof(HotkeysPage));

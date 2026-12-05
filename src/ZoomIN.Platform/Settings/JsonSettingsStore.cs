@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using ZoomIN.Core.Diagnostics;
 using ZoomIN.Core.Filters;
+using ZoomIN.Core.Games;
 using ZoomIN.Core.Settings;
 
 namespace ZoomIN.Platform.Settings;
@@ -67,6 +68,7 @@ public sealed class JsonSettingsStore : ISettingsStore
                     LensMonitorZoomLevels = settings.LensMonitorZoomLevels ?? new Dictionary<string, double>(),
                     DockedMonitorZoomLevels = settings.DockedMonitorZoomLevels ?? new Dictionary<string, double>(),
                     MonitorFilters = settings.MonitorFilters ?? new Dictionary<string, MonitorFilter>(),
+                    Games = (settings.Games ?? GameOptions.Default).Normalized(),
                 }, "ok");
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)

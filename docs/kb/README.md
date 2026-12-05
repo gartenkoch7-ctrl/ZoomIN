@@ -18,6 +18,7 @@ Thematisch aufgeteilt, damit Agents nur laden, was sie brauchen. Jede Datei blei
 | [testumgebung.md](testumgebung.md) | Vorhandene Hardware, Teststrategie, was ungetestet bleibt |
 | [build-und-tooling.md](build-und-tooling.md) | .NET-10-Tests (MTP), WinUI 3 unpackaged, Analyzer |
 | [telemetrie.md](telemetrie.md) | Logs, Abläufe, Messwerte: Ablage, Stufen, EventId-Bereiche, Katalog |
+| [spiel-anpassungen.md](spiel-anpassungen.md) | Spiel-Anpassungen per Mod (M20): Spieleliste, Steam-Erkennung, Installieren/Entfernen, Live-Konfiguration |
 
 Architekturentscheidungen: [../adr/](../adr/) · Roadmap & Meilensteine: [../plan/](../plan/README.md)
 

@@ -16,7 +16,7 @@ public static class WindowFilterResolver
         }
 
         rule = options.RuleFor(kind);
-        return rule?.Choice ?? WindowFilterPresets.ChoiceWithoutRule(kind);
+        return rule?.Choice ?? WindowFilterPresets.ChoiceWithoutRule(kind, options.AdaptedGames.Contains(kind.Process));
     }
 
     /// <summary>Palette index for a normal window or a shell window (popups take their owner's).</summary>

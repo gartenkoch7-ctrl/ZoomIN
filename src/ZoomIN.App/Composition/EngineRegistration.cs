@@ -10,6 +10,7 @@ using ZoomIN.App.WindowDrag;
 using ZoomIN.App.Zoom;
 using ZoomIN.Core.Diagnostics;
 using ZoomIN.Core.Filters;
+using ZoomIN.Core.Games;
 using ZoomIN.Core.Hotkeys;
 using ZoomIN.Core.Islands;
 using ZoomIN.Core.Localization;
@@ -56,7 +57,7 @@ internal static class EngineRegistration
         services.AddSingleton(sp => EffectsMapping.Create(sp.GetRequiredService<AppSettings>()));
         services.AddSingleton(sp => TrackingMapping.Create(sp.GetRequiredService<AppSettings>()));
         services.AddSingleton(sp => WindowDragMapping.Create(sp.GetRequiredService<AppSettings>(), sp.GetRequiredService<ZoomModel>()));
-        services.AddSingleton(sp => new WindowFilterModel(sp.GetRequiredService<AppSettings>().WindowFilter ?? WindowFilterOptions.Default));
+        services.AddSingleton(sp => new WindowFilterModel(InitialWindowFilter(sp.GetRequiredService<AppSettings>())));
         services.AddSingleton(sp => new RenderModels(
             sp.GetRequiredService<ZoomModel>(),
             sp.GetRequiredService<EffectsModel>(),
@@ -130,4 +131,12 @@ internal static class EngineRegistration
         services.AddSingleton<ZoomController>();
         return services;
     }
+
+    // Games whose adaptation is installed and on start without ZoomIN's filter (ADR-0034, decision 3);
+    // from the settings, so no window decision ever looks into a game folder.
+    private static WindowFilterOptions InitialWindowFilter(AppSettings settings) =>
+        (settings.WindowFilter ?? WindowFilterOptions.Default) with
+        {
+            AdaptedGames = (settings.Games ?? GameOptions.Default).AdaptedProcesses(),
+        };
 }

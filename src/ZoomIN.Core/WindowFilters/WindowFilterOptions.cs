@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ZoomIN.Core.Filters;
 
 namespace ZoomIN.Core.WindowFilters;
@@ -18,6 +19,8 @@ public sealed record WindowFilterOptions
     /// </summary>
     public const int CurrentAutoFilterRevision = 1;
 
+    private static readonly IReadOnlySet<string> s_noGames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
     public static WindowFilterOptions Default { get; } = new() { AutoFilterRevision = CurrentAutoFilterRevision };
 
     /// <summary>On from the start (decision), also without zoom.</summary>
@@ -35,6 +38,13 @@ public sealed record WindowFilterOptions
     public int CustomPercent { get; set; } = 60;
 
     public IReadOnlyList<WindowFilterRule> Rules { get; set; } = [];
+
+    /// <summary>
+    /// Programs of games whose own adaptation is installed and on (ADR-0034, decision 3): they start
+    /// with "None". Set by the app from the game settings, never stored here; compared case-insensitively.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlySet<string> AdaptedGames { get; set; } = s_noGames;
 
     /// <summary>Light share in % from which a window counts as light. Higher sensitivity = lower share.</summary>
     public int ThresholdPercent => Sensitivity switch

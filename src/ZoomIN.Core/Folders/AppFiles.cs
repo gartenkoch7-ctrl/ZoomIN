@@ -18,6 +18,9 @@ public static class AppFiles
     /// <summary>Downloaded update packages (M9).</summary>
     public static string Updates(this IAppFolders folders) => Path.Combine(Local(folders), "updates");
 
+    /// <summary>Downloads for game adaptations (M20): the pinned MelonLoader ZIP.</summary>
+    public static string GameDownloads(this IAppFolders folders) => Path.Combine(Local(folders), "games");
+
     /// <summary>Downloaded setup programs (version choice, M9).</summary>
     public static string Setup(this IAppFolders folders) => Path.Combine(Local(folders), "setup");
 

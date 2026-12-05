@@ -43,6 +43,17 @@ if (Test-Path $publish) {
     Remove-Item -Recurse -Force $publish
 }
 
+# Game adaptations (ADR-0034): the BTD6 mod builds only on a PC with the game and MelonLoader's interop
+# assemblies. Elsewhere (CI) the release ships without it and the page "Spiele" says so.
+# A DLL from an earlier build must not ship after a failed build, so it goes first.
+$btd6Mod = Join-Path $root 'mods\ZoomIN.Mods.Btd6\bin\Release\net6.0\ZoomIN.Mods.Btd6.dll'
+Remove-Item $btd6Mod -ErrorAction SilentlyContinue
+dotnet build (Join-Path $root 'mods\ZoomIN.Mods.Btd6\ZoomIN.Mods.Btd6.csproj') -c Release --nologo -v quiet
+if ($LASTEXITCODE -ne 0) {
+    Remove-Item $btd6Mod -ErrorAction SilentlyContinue
+    Write-Warning 'BTD6 mod not built (game not installed here?): the release ships without game adaptations.'
+}
+
 function Publish-App([string]$Flag, [string]$Folder) {
     dotnet publish (Join-Path $root 'src\ZoomIN.App\ZoomIN.App.csproj') `
         -c Release -r win-x64 --self-contained -p:Platform=x64 -p:Version=$Version `

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ZoomIN.App.AgentDebug;
+using ZoomIN.App.Games;
 using ZoomIN.App.Lifecycle;
 using ZoomIN.App.SecureDesktop;
 using ZoomIN.App.Localization;
@@ -11,6 +12,7 @@ using ZoomIN.App.Views;
 using ZoomIN.Core.AgentDebug;
 using ZoomIN.Core.Diagnostics;
 using ZoomIN.Core.Folders;
+using ZoomIN.Core.Games;
 using ZoomIN.Core.Lifecycle;
 using ZoomIN.Core.Localization;
 using ZoomIN.Core.Pointer;
@@ -19,6 +21,7 @@ using ZoomIN.Core.Settings;
 using ZoomIN.Core.Updates;
 using ZoomIN.Platform.AgentDebug;
 using ZoomIN.Platform.Diagnostics;
+using ZoomIN.Platform.Games;
 using ZoomIN.Platform.Lifecycle;
 using ZoomIN.Platform.PointerConstraint;
 using ZoomIN.Platform.SecureDesktop;
@@ -69,6 +72,12 @@ internal static class ServiceRegistration
         services.AddSingleton<ISecureDesktopSwitch, SecureDesktopSwitch>();
         services.AddSingleton<IWatchdogLauncher, ShellWatchdogLauncher>();
         services.AddSingleton<TrayMenuSync>();
+
+        // Game adaptations (M20, ADR-0034): tray app only; the page "Spiele" uses them.
+        services.AddSingleton<IGameLocator, SteamGameLocator>();
+        services.AddSingleton<IGameModConfigWriter, GameModConfigWriter>();
+        services.AddSingleton<IGameModInstaller, GameModInstaller>();
+        services.AddSingleton<GameAdaptationSettings>();
 
         // Mouse buffer and axis lock (A6): tray app only; the fence itself is part of the engine.
         services.AddSingleton<IHoldKeyWatch, Win32HoldKeyWatch>();

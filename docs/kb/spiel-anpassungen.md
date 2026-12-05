@@ -1,0 +1,190 @@
+# Spiel-Anpassungen (M20, ADR-0034)
+
+Helle Spiele bekommen eine eigene Anpassung als Mod im Spielprozess (MelonLoader). Erstes Spiel:
+*Bloons TD 6*. Entscheidung und Leitplanken: [ADR-0034](../adr/0034-spiel-anpassungen-per-mod.md),
+Plan: [M20](../plan/m20-spiel-anpassungen.md). Ergebnisse des Spikes stehen unten unter „Mod-Seite“.
+
+## ZoomIN-Seite
+
+### Spieleliste
+- `Core/Games/GameCatalog`: geprüfte Spiele ohne Anti-Cheat. BTD6: Id `btd6`, Steam-App `960090`,
+  Programm `BloonsTD6.exe`, Mod `ZoomIN.Mods.Btd6.dll`, Live-Konfiguration `btd6.json`.
+- Ein Spiel der Liste startet beim Filter pro Fenster mit „Kein Filter“ (wie Foto- und Video-Apps,
+  `WindowFilterPresets.ChoiceWithoutRule(kind, adaptationActive)`), damit ZoomINs Farbfilter nicht
+  doppelt wirkt – **nur solange seine Anpassung installiert und aktiv ist** (ADR-0034,
+  Entscheidung 3). Eine Regel des Nutzers gewinnt weiterhin.
+- ⚠️ Gilt nur bei eingeschaltetem Filter pro Fenster. Ist er aus, wirkt ein Monitor-Farbfilter
+  (z. B. Invertieren) auch über dem Spiel, wie bei Foto- und Video-Apps (ADR-0020). Offen: die
+  Fenster eines angepassten Spiels auch dann ausnehmen (Änderung im `WindowTracker`).
+- Woher der Filter das weiß, ohne pro Fensterentscheidung auf die Platte zu schauen: In
+  `settings.json` merkt sich `Games.Btd6.Installed` den zuletzt gesehenen Stand (gesetzt nach
+  Installieren/Entfernen und beim Öffnen der Seite „Spiele“). Daraus baut
+  `GameOptions.AdaptedProcesses()` die Programmnamen, die als `WindowFilterOptions.AdaptedGames`
+  (nicht gespeichert) beim Start und bei jeder Änderung (`App/Games/GameAdaptationSettings`) in den
+  Filter gehen. Wird das Spiel an ZoomIN vorbei deinstalliert, gilt der alte Stand bis zum nächsten
+  Öffnen der Seite.
+
+### Spiel finden (`Platform/Games/SteamGameLocator`)
+1. Steam-Ordner aus `HKCU\Software\Valve\Steam`, Wert `SteamPath` (Schrägstriche, wird normalisiert).
+2. Bibliotheken: der Steam-Ordner selbst plus alle `"path"`-Einträge aus
+   `<steam>\steamapps\libraryfolders.vdf` (KeyValues-Text, Backslashes doppelt maskiert).
+3. Das Spiel liegt in der Bibliothek mit `steamapps\appmanifest_960090.acf`; Ordner =
+   `<lib>\steamapps\common\<installdir>`. Zählt nur, wenn `BloonsTD6.exe` dort liegt.
+- Das Lesen der Texte ist reine Logik in `Core/Games/SteamLibraryParser` (getestet). Ein
+  `installdir` mit `\`, `/`, `:` oder `..` wird verworfen.
+
+### Installieren (`Platform/Games/GameModInstaller`)
+- Nur nach Zustimmung im Warndialog (Hinweis „Modifizierter Client“, mögliche Markierung des
+  Kontos durch Ninja Kiwi, eigenes Konto oder abgemeldet spielen, Download von MelonLoader, alles
+  entfernbar).
+- Abgelehnt, solange `BloonsTD6.exe` läuft, und wenn `GameMods\ZoomIN.Mods.Btd6.dll` neben
+  `ZoomIN.exe` fehlt. Die DLL kopiert `ZoomIN.App.csproj` nur, wenn sie gebaut ist
+  (`mods\ZoomIN.Mods.Btd6\bin\Release\net6.0\`); sie lässt sich nur auf einem Rechner mit BTD6 bauen.
+- Liegt schon `version.dll` oder `MelonLoader\` im Spielordner, gehört der Loader jemand anderem:
+  kein Download, nur unser Mod. Sonst lädt ZoomIN
+  `MelonLoader.x64.zip` v0.7.2 nach `%LocalAppData%\ZoomIN\games\`, prüft SHA-256
+  `5cedb66d…a1f7` (`MelonLoaderRelease`) und entpackt erst dann. Falsche Prüfsumme → Datei gelöscht,
+  nichts geschrieben. Eine passende Datei im Cache wird wiederverwendet.
+- Entpacken überschreibt nie eine vorhandene Datei; Einträge außerhalb des Spielordners werden
+  übersprungen. Unser Mod nach `Mods\` (eigene Datei, wird bei erneuter Installation ersetzt).
+- Manifest `UserData\ZoomIN\install.json`:
+  `{ "Version": 1, "LoaderInstalledByZoomIN": bool, "Files": [...], "PreexistingPaths": [...] }`
+  (relative Pfade). `PreexistingPaths`: welche von `Mods\`, `Plugins\`, `UserLibs\`, `UserData\`,
+  `UserData\MelonPreferences.cfg`, `UserData\Loader.cfg` vor unserem Loader schon da waren – die
+  rührt ZoomIN beim Entfernen nie an. Fehlt das Feld (ältere Manifeste): nichts vorher da. Bei erneuter
+  Installation bleibt ein von ZoomIN installierter Loader „unserer“.
+- Schlägt etwas fehl (jede Ausnahme), entfernt ZoomIN sofort, was es bis dahin geschrieben hat
+  (`ModRemovalPlan.ForRollback`): bei einer Erstinstallation nur die geschriebenen Dateien,
+  `UserData\ZoomIN\` und – nur mit eigenem Loader – `MelonLoader\` sowie Datenordner, die vorher
+  nicht da waren und jetzt leer sind (keine von MelonLoader erzeugten Dateien: es lief noch nicht).
+  Liegt schon eine frühere Installation vor, gehen nur neu
+  geschriebene Dateien; `UserData\ZoomIN\` mit dem alten Manifest und unsere Mod-Datei (ersetzt,
+  gehört uns ohnehin) bleiben – die frühere Installation bleibt intakt.
+- Je Spiel läuft höchstens ein Installieren/Entfernen (`GameOperationGate`); ein zweiter Aufruf
+  bekommt `Busy`. Eine Seite, die währenddessen neu geöffnet wird, wartet auf den laufenden Vorgang
+  (`IGameModInstaller.Pending`).
+- Lässt sich nicht prüfen, ob das Spiel läuft (Prozessliste nicht lesbar), lehnt ZoomIN ab (`Failed`).
+- Kann die Live-Konfiguration nach der Installation nicht geschrieben werden: `ConfigNotWritten`
+  (installiert, Hinweis: „Aktiv“ aus- und einschalten).
+- Schlägt das Schreiben beim Umschalten von „Aktiv“ fehl, ist die Einstellung trotzdem gespeichert;
+  die Karte zeigt einen Hinweis, nochmals umzuschalten. Fehlertexte beim Entfernen sind eigene
+  (`Games.Result.Uninstall.*`: Anpassung ggf. noch teilweise da), beim Installieren neutral
+  („Der Spielordner bleibt, wie er war“).
+- **Aktualisieren:** Weicht die Mod-Datei im Spielordner von der in `GameMods\` ab (Länge + SHA-256),
+  zeigt die Seite „Aktualisieren“; das installiert erneut (ohne neuen Warndialog).
+- ⚠️ Kein Schreibrecht im Spielordner (z. B. Steam unter `Program Files`): Ergebnis
+  `AccessDenied` mit Hinweis, **keine** Erhöhung auf Adminrechte (noch offen, siehe ADR-0034).
+
+### Entfernen
+Reine Entscheidung in `Core/Games/ModRemovalPlan` (getestet), in dieser Reihenfolge:
+1. Dateien aus dem Manifest (unsichere Einträge fallen weg); mit eigenem Loader immer auch
+   `version.dll` und die von MelonLoader beim ersten Start erzeugten `UserData\MelonPreferences.cfg`
+   und `UserData\Loader.cfg` – außer sie stehen in `PreexistingPaths` (⚠️ unverifiziert, ob 0.7.2
+   dort noch mehr anlegt).
+2. Ganze Ordner: `UserData\ZoomIN\`, mit eigenem Loader auch `MelonLoader\` (MelonLoader erzeugt
+   dort beim ersten Start viele Dateien).
+3. Nur mit eigenem Loader: `Mods\`, `Plugins\`, `UserLibs\`, `UserData\` – nur wenn sie dann leer sind
+   und nicht in `PreexistingPaths` stehen.
+- Fremder Loader: nur unser Mod und `UserData\ZoomIN\`; deren Ordner bleiben, auch wenn leer.
+- Unlesbares Manifest: nur unser Mod und `UserData\ZoomIN\`.
+- Abgelehnt, solange das Spiel läuft.
+
+### Live-Konfiguration
+`UserData\ZoomIN\btd6.json`, atomar geschrieben (Temp-Datei + Verschieben), nach der Installation
+und bei jedem Umschalten auf der Seite „Spiele“:
+`{ "Version": 1, "Enabled": true, "MapDarkness": 0.42, "Panels": true, "Outline": true, "Track": true }`.
+Der Mod liest die Datei etwa einmal pro Sekunde. In `settings.json` steht
+`Games.Btd6 { Enabled, MapDarkness, Installed }` (für alle Profile gleich, ab Werk an, 0,42).
+- `MapDarkness` ist trotz des Namens (Vertrag mit dem Mod) ein **Helligkeitsfaktor** der Karte:
+  1 = original, kleiner = dunkler, 0,15–1 (ZoomIN und Mod begrenzen gleich), ab Werk 0,42.
+- `Panels` (Menüs dunkel), `Outline` (heller Rand an Bloons) und `Track` (helles Band entlang der
+  Strecke) sind vorerst immer an.
+
+### Einstellungsseite „Spiele“
+- Menüpunkt nach „Farbfilter“, Glyph `E7FC`. Je Spiel eine Karte: Symbol des Spiels (zur Laufzeit
+  aus der installierten `BloonsTD6.exe` gelesen, `StorageFile.GetThumbnailAsync`; nie im Repo, wegen
+  Urheberrecht; sonst ein Glyph), Status („Spiel nicht gefunden“, „Anpassung nicht installiert“,
+  „… installiert“, „… installiert, aber aus“), „Installieren“/„Aktualisieren“/„Deinstallieren“,
+  Schalter „Aktiv“, Kurzbeschreibung. Unerwartete Fehler der Knöpfe werden geloggt (1803) und als
+  „hat nicht geklappt“ angezeigt. Scheitert das Öffnen der Seite selbst: Log 1804 und ein Hinweis
+  oben auf der Seite; ein unlesbares Symbol lässt still den Glyph stehen.
+- Telemetrie: App 1800–1819, Platform 2980–2999, Abläufe `zoomin.games.*` – siehe
+  [telemetrie.md](telemetrie.md). Keine Pfade in Logs (enthalten den Benutzernamen).
+
+## Mod-Seite (`mods/ZoomIN.Mods.Btd6`, Spike 2026-12-05, BTD6 58.1, MelonLoader 0.7.2)
+
+### Aufbau
+- `Btd6Mod`: liest die Live-Konfiguration (`ConfigWatcher`, Änderungszeit alle 60 Bilder) und ruft
+  vier Teile auf. Wirft ein Teil eine Ausnahme, setzt der Mod dessen Änderungen zurück und schaltet nur diesen Teil ab (Log
+  „… switched off“), das Spiel läuft weiter.
+- `MapDarkener`: Karte und Kulisse des Hauptmenüs dunkler, Farbton bleibt.
+- `PanelDarkener` + `PanelNames`: Menü-Panels dunkel, dunkle Schrift hell.
+- `BloonOutline`: heller Rand hinter jedem Bloon.
+- `TrackOutline`: Band entlang der Bloon-Strecke (gelber Rand, dunkle Kontur, leicht helle Füllung).
+
+### Wie die Karten gebaut sind
+- Wurzelobjekt `Map` (im Spiel) bzw. `MainMenuWorld` (Hauptmenü). Alles darunter ist Kulisse;
+  Bloons, Türme und Geschosse liegen unter `Engine/Objects`.
+- Gelände, Hecken, Bäume: Shader `NinjaKiwi/BTD6/UnlitWithDiffuse` (ignoriert `_Color`) bzw.
+  `Universal Render Pipeline/Unlit`, wenige große Texturen (Affenaue: 4; Hauptmenü: Hintergrund-
+  Ebenen 1024×512 für Sand, Palmen, Hütten, Hügel).
+  → Jede Textur einmal per `Graphics.Blit` mit getöntem `Sprites/Default` in eine `RenderTexture`
+  kopieren und im Material tauschen. Keine Kosten pro Bild.
+- Wasser und Brandung: Shader-Graphs (`Shader Graphs/WaterPanning`, `Shader Graphs/ShoreFoam`) ohne
+  Haupttextur; Farbe kommt aus Eigenschaften wie `_Light_Water_Colour`, `_Medium_Water_Colour`,
+  `_Dark_Water_Colour`. → `ColourTint` skaliert alle Farb-Eigenschaften (RGB × Faktor, Alpha
+  bleibt). **Nur** bei `Shader Graphs/…`: das eingebaute `Sprites-Default` ohne Textur teilen sich
+  auch Bloons und Türme.
+- Figuren im Hauptmenü (Affen, Truhe) nutzen `NinjaKiwi/SimpleUnlitOutline` und bleiben original.
+- Offen: einzelne Grasbüschel auf der Karte bleiben hell (eigene Renderer, noch nicht zugeordnet).
+
+### Menüs (die blauen Popups mit weißer Schrift)
+- Panels erkennt der Mod am Sprite-Namen (`MainBGPanelBlueNotches`, `SmallFrameThin` (blau
+  eingefärbt), `BrownInsertPanel`, `InsertPanelWhiteRound`, `SmallSquareWhite` …), Ausschlüsse für
+  Knöpfe, Icons, Sterne, Medaillen. `Image.color` × 0,38; TMP-Text mit Helligkeit < 0,45 wird
+  hell (0,92 / 0,94 / 0,97). Weiße Schrift bleibt weiß und steht jetzt auf dunklem Grund.
+- Setzt das Spiel eine Farbe neu, wendet der Mod sie erneut an; beim Ausschalten setzt er nur
+  zurück, was noch seine Farbe trägt.
+
+### Strecke
+- Pfade aus `InGame.instance.bridge.Simulation.map.mapModel.paths[].points[].point` (`SMath.Vector3`,
+  Simulations-Einheiten). Unity-Welt = (x, z, −y), am Bildschirm geprüft; das Band liegt 0,5 höher.
+- Je Pfad ein `LineRenderer` mit einer 1×32-Textur quer zur Breite (dunkle Kontur, gelber Rand,
+  schwache Füllung), Material `Sprites/Default` mit `HideAndDontSave`. Einmal pro Karte gebaut
+  (Zeiger der Karte alle 30 Bilder geprüft), nichts pro Bild.
+- Breite der Strecke auf Affenaue ≈ 15 Sim-Einheiten, Band 17. An Kreuzungen laufen die Ränder
+  über die Strecke (bewusst so gelassen).
+- Braucht eine Referenz auf `Assembly-CSharp.dll` (Interop des Spielcodes).
+
+### Bloon-Rand
+- Bloons: `SpriteRenderer`, Sortierebene „Bloons“. Rand = Kind-Objekt mit gleichem Sprite, 1,16×,
+  Shader `GUI/Text Shader` (nur Alpha → Silhouette), Farbe (1, 1, 0,92, 0,9), eine Ebene dahinter.
+  Folgt dem Sprite, solange der Bloon sichtbar ist (`isVisible`); Bloons werden vom Spiel
+  wiederverwendet, unsichtbare kosten nur einen Aufruf pro Bild.
+- Offen: Am Spawnpunkt am Kartenrand ist kurz ein weißer Rand ohne Bloon zu sehen (der Bloon ist
+  dort schon „sichtbar“, sein Bild aber noch nicht). Kosmetisch, noch nicht behoben.
+
+### Eigenheiten der IL2CPP-Interop (wichtig für jede Änderung)
+- Unity-Aufrufe mit `string`-Parameter scheitern teils mit `MissingMethodException`
+  (`new GameObject(name)`, `SortingLayer.NameToID`, `ScreenCapture`). Funktionieren:
+  `GameObject.Find`, `Shader.Find`, `Material.HasProperty`. Wo möglich über Ids arbeiten
+  (`Shader.GetPropertyNameId`, `Material.GetColor(int)`).
+- `SortingLayer.layers` ist gestrippt → Ebenen-Id vom ersten Bloon-Sprite lesen.
+- **`UnloadUnusedAssets` beim Szenenwechsel** zerstört
+  - selbst erzeugte Materialien/Texturen, die gerade niemand nutzt (C#-Hülle bleibt, Zugriff →
+    `NullReferenceException`) → eigene Objekte mit `HideFlags.HideAndDontSave`;
+  - ausgetauschte Originaltexturen (Zurücksetzen zeigte weiße Palmen) → Originale während des
+    Tauschs mit `HideFlags.DontUnloadUnusedAsset` schützen, beim Zurücksetzen alte Flags wieder.
+- `Il2Cppmscorlib` verdeckt die Nullable-Attribute (CS0656) → eigene Attribute im Mod
+  (`CompilerAttributes.cs`).
+- Unity-Objekte auf `null` immer mit `==` prüfen (Unity-Gleichheit), nicht mit `??=`.
+
+### Testen ohne Maus
+Das Spike-Werkzeug `mods/spike/Btd6Probe` (nicht ausgeliefert) liest Befehle aus
+`UserData\ZoomINProbe\cmd.txt`: `dump`, `buttons`, `click <Pfad oder Beschriftung>`,
+`props <Pfadteil>` (Shader-Eigenschaften), `blit`, `panels`. Damit lässt sich das Spiel per Skript
+bis in eine Karte steuern, wenn ein anderes Fenster vor dem Spiel liegt.
+- `shot`: rendert die Kameras nach `UserData\ZoomINProbe\shot.png` (ein Bildschirmfoto des
+  DX12-Fensters von außen ist schwarz, wenn das Spiel verdeckt ist).
+- Nach einem Neustart fragt das Spiel „Spielstand überschreiben?“ →
+  `click CommonPopup(Clone)/AnimatedObject/Layout/Buttons/ConfirmButton`.
